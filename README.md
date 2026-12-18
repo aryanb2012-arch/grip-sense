@@ -1,2 +1,25 @@
 # grip-sense
-Open-source Python + Fusion 360 pipeline that uses MediaPipe computer vision to measure hand joint mobility and automatically generate custom-fitted, low-cost 3D-printable arthritis aids.
+
+An open-source **Python + Fusion 360** pipeline that uses MediaPipe computer vision to measure hand joint mobility and automatically generate custom-fitted, low-cost 3D-printable arthritis aids.
+
+---
+
+## How It Works
+
+1. **Computer Vision Tracking:** Captures live hand landmarks (MCP, PIP, and DIP joints) via webcam using OpenCV and MediaPipe.
+2. **Joint Angle Calculation:** Computes finger flexion angles from scratch using 2D vector geometry (dot product and magnitude) with floating-point clamping.
+3. **Parametric CAD Generation:** Maps measured joint mobility data to Fusion 360 parameters to export custom-fitted, 3D-printable ergonomic grip aids.
+
+---
+
+## Project Structure
+
+```text
+grip-sense/
+├── src/
+│   └── hand_tracker.py   # Vector maths engine & hand-tracking pipeline
+├── fusion360/            # Parametric CAD models for 3D-printable aids
+├── requirements.txt      # Python dependencies
+├── LICENSE
+└── README.md
+
