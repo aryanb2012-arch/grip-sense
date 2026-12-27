@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grip Sense — Precision 3D Arthritis Aid Studio</title>
+  <meta
+    name="description"
+    content="Grip Sense uses MediaPipe hand-joint mobility tracking and parametric CAD to generate custom-fitted, 3D-printable arthritis grip aids."
+  />
+
+  <!-- Fonts: Inter (UI Labels) & JetBrains Mono (Numeric Readouts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./styles.css" />
+
+  <!-- Three.js ES Module Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.168.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.168.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Sticky Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#studio" class="brand">
+        <!-- Custom Grip Sense Emblem: Ergonomic Tri-Lobe Cross-Section + Joint Vector Nodes -->
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gs-ring" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#00E5A3" />
+                <stop offset="100%" stop-color="#38BDF8" />
+              </linearGradient>
+            </defs>
+            <!-- Outer ergonomic tri-lobe contour -->
+            <path
+              d="M16 3.5C21.8 3.5 27.2 7.6 28 13.6C28.7 18.8 25.3 24.4 20.4 26.8C15.8 29 9.8 28.1 6.4 24.1C3.1 20.2 3.2 13.8 6.2 9.4C8.5 6 12 3.5 16 3.5Z"
+              stroke="url(#gs-ring)"
+              stroke-width="2.1"
+              stroke-linecap="round"
+            />
+            <!-- Inner utensil bore & vector joint angle arc -->
+            <circle cx="16" cy="16" r="4.2" fill="#0B0F14" stroke="#00E5A3" stroke-width="1.8" />
+            <path d="M10.2 12.2L16 16L22.5 11.4" stroke="#F1F5F9" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" />
+            <!-- MCP / PIP / DIP biometric nodes -->
+            <circle cx="10.2" cy="12.2" r="2.1" fill="#00E5A3" />
+            <circle cx="22.5" cy="11.4" r="2.1" fill="#00E5A3" />
+            <circle cx="16" cy="24.6" r="1.9" fill="#00E5A3" />
+          </svg>
+        </div>
+        <div class="brand-wordmark">
+          <div class="brand-title">Grip<span class="accent">Sense</span></div>
+          <div class="brand-sub">Biometric CAD Studio</div>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#studio" class="nav-link">3D Studio</a>
+        <a href="#pipeline" class="nav-link">Pipeline</a>
+        <button type="button" class="nav-link btn-ghost js-open-feedback" style="border:none; cursor:pointer; font-family:inherit;">
+          Feedback <span id="nav-feedback-badge" class="count-pill" style="margin-left:4px;">0</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <input id="custom-model-input" type="file" accept=".stl,.glb,.gltf" hidden />
+        <button id="btn-upload-model" type="button" class="btn btn-secondary btn-sm" title="Preview your own Fusion 360 .STL or .GLB export in this 3D studio">
+          Load Fusion 360 CAD
+        </button>
+        <button id="btn-top-export-stl" type="button" class="btn btn-primary btn-sm" title="Download a watertight 3D-printable .STL mesh">
+          Export .STL
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Executive Hero Strip -->
+    <section id="studio" class="hero-strip">
+      <div class="hero-copy">
+        <div class="hero-eyebrow">
+          <span class="hero-dot" aria-hidden="true"></span>
+          MediaPipe CV → Parametric Fusion 360 Pipeline
+        </div>
+        <h1>Custom-Fitted <span>Arthritis Grip Aids</span>, Driven by Joint Mobility</h1>
+        <p>
+          Inspect the 3D ergonomic utensil &amp; pen grip in 360°, measure real-time MCP/PIP/DIP flexion via webcam or clinical presets, analyze pressure relief, and export 3D-printable STL or Fusion 360 parameters.
+        </p>
+      </div>
+      <div class="hero-kpis" aria-label="Live Ergonomic Summary">
+        <div class="kpi-pill">
+          <div class="kpi-pill-label">Strain Relief</div>
+          <div id="kpi-strain" class="kpi-pill-val">-56%</div>
+        </div>
+        <div class="kpi-pill">
+          <div class="kpi-pill-label">Outer Ø</div>
+          <div id="kpi-diameter" class="kpi-pill-val">32.4 mm</div>
+        </div>
+        <div class="kpi-pill">
+          <div class="kpi-pill-label">Print Time</div>
+          <div id="kpi-print" class="kpi-pill-val">~54 min</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Split Studio Workspace -->
+    <section class="studio-grid" aria-label="3D Studio and Mobility Tester">
+      <!-- Left: Interactive 3D / VR-Style Studio Viewport -->
+      <div class="card viewer-card">
+        <div class="viewer-toolbar">
+          <div class="toolbar-group" role="group" aria-label="View Mode">
+            <span class="toolbar-label">Display</span>
+            <div class="seg-group">
+              <button type="button" class="seg-btn active" data-view="solid">Solid</button>
+              <button type="button" class="seg-btn" data-view="xray">X-Ray Slice</button>
+              <button type="button" class="seg-btn" data-view="heatmap">Pressure Map</button>
+            </div>
+          </div>
+
+          <div class="toolbar-group" role="group" aria-label="Camera Presets">
+            <span class="toolbar-label">Camera</span>
+            <div class="seg-group">
+              <button type="button" class="seg-btn" data-cam="iso">Iso</button>
+              <button type="button" class="seg-btn" data-cam="side">Side</button>
+              <button type="button" class="seg-btn" data-cam="bore">Bore</button>
+              <button type="button" class="seg-btn" data-cam="top">Top</button>
+            </div>
+            <button id="btn-autorotate" type="button" class="btn btn-secondary btn-sm">Auto-Orbit</button>
+          </div>
+        </div>
+
+        <div id="viewport-stage" class="viewport-stage">
+          <canvas id="three-canvas" aria-label="Interactive 3D ergonomic grip model"></canvas>
+
+          <!-- Compact Telemetry Strip -->
+          <div class="viewport-hud" aria-label="Live CAD Telemetry">
+            <div class="hud-chip">
+              <div class="hud-chip-label">Outer Ø</div>
+              <div id="hud-outer-dia" class="hud-chip-value">32.4 mm</div>
+            </div>
+            <div class="hud-chip">
+              <div class="hud-chip-label">PIP Groove</div>
+              <div id="hud-groove" class="hud-chip-value">2.8 mm</div>
+            </div>
+            <div class="hud-chip">
+              <div class="hud-chip-label">Flare</div>
+              <div id="hud-flare" class="hud-chip-value">17.2°</div>
+            </div>
+            <div class="hud-chip">
+              <div class="hud-chip-label">Bore</div>
+              <div id="hud-bore" class="hud-chip-value">9.5 mm</div>
+            </div>
+            <div class="hud-chip">
+              <div class="hud-chip-label">Mass</div>
+              <div id="hud-weight" class="hud-chip-value">14.2 g</div>
+            </div>
+            <div class="hud-chip">
+              <div class="hud-chip-label">Relief</div>
+              <div id="hud-strain" class="hud-chip-value">-56%</div>
+            </div>
+          </div>
+
+          <!-- Active Custom Model Banner -->
+          <div id="custom-model-banner" class="custom-model-banner hidden">
+            <span>Custom CAD: <strong id="custom-model-name" class="mono"></strong></span>
+            <button id="btn-return-parametric" type="button" class="btn btn-primary btn-sm">
+              Back to Parametric
+            </button>
+          </div>
+
+          <!-- Pressure-Relief Heatmap Legend -->
+          <div id="heatmap-legend" class="heatmap-legend hidden">
+            <div class="heatmap-title">Ergonomic Contact Pressure</div>
+            <div class="heatmap-bar"></div>
+            <div class="heatmap-scale">
+              <span>Relieved</span>
+              <span>Moderate</span>
+              <span>Pinch Peak</span>
+            </div>
+          </div>
+
+          <!-- X-Ray Cross-Section Slice Slider -->
+          <div id="clip-control" class="clip-control hidden">
+            <label for="slider-clip">
+              <span>Cross-Section Slice</span>
+              <span id="val-clip" class="mono">30 mm</span>
+            </label>
+            <input id="slider-clip" type="range" min="-25" max="30" step="1" value="30" />
+          </div>
+
+          <!-- Drag & Drop Overlay -->
+          <div id="drop-overlay" class="drop-overlay">
+            <div>
+              <h3 style="margin:0 0 6px; color: var(--accent-mint);">Drop Fusion 360 Export Here</h3>
+              <p style="margin:0; color: var(--text-secondary);">Supports .STL, .GLB, and .GLTF — rendered locally in your browser</p>
+            </div>
+          </div>
+
+          <!-- 3D Projected Hotspots Layer -->
+          <div id="hotspots-layer" class="hotspots-layer"></div>
+
+          <!-- Selected Hotspot Details Card -->
+          <div id="hotspot-popover" class="hotspot-popover hidden" role="dialog" aria-live="polite">
+            <div class="hotspot-popover-header">
+              <h4 id="hotspot-title">Ergonomic Feature</h4>
+              <button id="hotspot-close" type="button" class="btn btn-ghost btn-sm" aria-label="Close detail">✕</button>
+            </div>
+            <p id="hotspot-desc"></p>
+          </div>
+        </div>
+
+        <!-- Bottom Material & Toggle Bar -->
+        <div class="viewer-footer">
+          <div class="toolbar-group" role="group" aria-label="3D Print Material">
+            <span class="toolbar-label">Material</span>
+            <div class="seg-group">
+              <button type="button" class="seg-btn active" data-mat="pla">Matte PLA</button>
+              <button type="button" class="seg-btn" data-mat="tpu">Soft TPU</button>
+              <button type="button" class="seg-btn" data-mat="silicone">Silicone</button>
+              <button type="button" class="seg-btn" data-mat="wireframe">Wireframe</button>
+            </div>
+          </div>
+
+          <div class="toolbar-group">
+            <button id="btn-hotspots" type="button" class="btn btn-secondary btn-sm active">Hotspots</button>
+            <button id="btn-pen-ref" type="button" class="btn btn-secondary btn-sm active">Pen Ref</button>
+            <span class="viewer-hint">Orbit: Drag · Zoom: Scroll · Drop .STL/.GLB</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Mobility Tester & Parametric Controls -->
+      <aside class="card panel-card" aria-label="Mobility Tester Controls">
+        <div class="mode-tabs" role="tablist">
+          <button type="button" class="mode-tab active" data-tab="manual" role="tab">
+            Manual &amp; Presets
+          </button>
+          <button type="button" class="mode-tab" data-tab="webcam" role="tab">
+            Webcam Scanner
+          </button>
+        </div>
+
+        <!-- Tab 1: Manual Sliders & Arthritis Mobility Presets -->
+        <div id="pane-manual" class="tab-pane">
+          <div>
+            <h2 class="panel-section-title">Clinical Mobility Presets</h2>
+            <div class="preset-grid">
+              <button type="button" class="preset-btn" data-preset="healthy">
+                <span class="preset-name">Healthy Reference</span>
+                <span class="preset-meta">MCP 82° · PIP 92°</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="mild">
+                <span class="preset-name">Mild Stiffness</span>
+                <span class="preset-meta">MCP 64° · PIP 72°</span>
+              </button>
+              <button type="button" class="preset-btn active" data-preset="moderate">
+                <span class="preset-name">Moderate Arthritis</span>
+                <span class="preset-meta">MCP 48° · PIP 54°</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="severe">
+                <span class="preset-name">Severe Limited</span>
+                <span class="preset-meta">MCP 32° · PIP 36°</span>
+              </button>
+            </div>
+          </div>
+
+          <div style="margin-top: 16px;">
+            <h2 class="panel-section-title">Joint Flexion &amp; Geometry</h2>
+            <div class="slider-group">
+              <div class="slider-row">
+                <div class="slider-header">
+                  <div>
+                    <label for="slider-mcp" class="slider-label">MCP Joint Flexion</label>
+                    <div class="slider-sub">Base knuckle comfortable bend</div>
+                  </div>
+                  <span id="val-mcp" class="slider-value">48°</span>
+                </div>
+                <input id="slider-mcp" type="range" min="20" max="90" step="1" value="48" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-header">
+                  <div>
+                    <label for="slider-pip" class="slider-label">PIP Joint Flexion</label>
+                    <div class="slider-sub">Middle finger joint bend</div>
+                  </div>
+                  <span id="val-pip" class="slider-value">54°</span>
+                </div>
+                <input id="slider-pip" type="range" min="25" max="100" step="1" value="54" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-header">
+                  <div>
+                    <label for="slider-dip" class="slider-label">DIP Joint Flexion</label>
+                    <div class="slider-sub">Fingertip joint bend</div>
+                  </div>
+                  <span id="val-dip" class="slider-value">36°</span>
+                </div>
+                <input id="slider-dip" type="range" min="15" max="75" step="1" value="36" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-header">
+                  <div>
+                    <label for="slider-shaft" class="slider-label">Pen / Utensil Shaft Ø</label>
+                    <div class="slider-sub">Inner channel fit diameter</div>
+                  </div>
+                  <span id="val-shaft" class="slider-value">9.5 mm</span>
+                </div>
+                <input id="slider-shaft" type="range" min="6.5" max="16.0" step="0.5" value="9.5" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-header">
+                  <div>
+                    <label for="slider-length" class="slider-label">Grip Sleeve Length</label>
+                    <div class="slider-sub">Total ergonomic barrel length</div>
+                  </div>
+                  <span id="val-length" class="slider-value">88 mm</span>
+                </div>
+                <input id="slider-length" type="range" min="65" max="110" step="1" value="88" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Live MediaPipe Webcam Hand Tracker -->
+        <div id="pane-webcam" class="tab-pane hidden">
+          <h2 class="panel-section-title">Browser Hand-Mobility Scanner</h2>
+          <div class="webcam-box">
+            <video id="webcam-video" playsinline muted></video>
+            <canvas id="webcam-canvas"></canvas>
+            <div id="webcam-placeholder" class="webcam-placeholder">
+              Runs locally via MediaPipe Hand Landmarker using the exact <code>angle_2d</code> math from <code>src/hand_tracker.py</code>. No video leaves your device.
+            </div>
+          </div>
+
+          <div id="webcam-status" class="webcam-status">
+            Ready — click "Start Hand Tracking" to measure live joint angles.
+          </div>
+
+          <div class="live-angles-grid">
+            <div class="angle-card">
+              <div class="angle-card-label">Live MCP</div>
+              <div id="live-mcp" class="angle-card-val">--°</div>
+            </div>
+            <div class="angle-card">
+              <div class="angle-card-label">Live PIP</div>
+              <div id="live-pip" class="angle-card-val">--°</div>
+            </div>
+            <div class="angle-card">
+              <div class="angle-card-label">Live DIP</div>
+              <div id="live-dip" class="angle-card-val">--°</div>
+            </div>
+          </div>
+
+          <label class="toggle-row" for="chk-live-sync">
+            <span>Live-morph 3D grip from webcam</span>
+            <input id="chk-live-sync" type="checkbox" checked />
+          </label>
+
+          <div class="webcam-actions">
+            <button id="btn-start-cam" type="button" class="btn btn-primary" style="flex: 1;">
+              Start Hand Tracking
+            </button>
+            <button id="btn-stop-cam" type="button" class="btn btn-secondary" disabled>
+              Stop
+            </button>
+          </div>
+          <button id="btn-apply-snapshot" type="button" class="btn btn-secondary" style="width: 100%; margin-top: 8px;" disabled>
+            Lock Snapshot to 3D Grip
+          </button>
+        </div>
+
+        <!-- Export Actions -->
+        <div class="export-stack">
+          <button id="btn-export-stl" type="button" class="btn btn-primary">
+            Download 3D-Printable .STL
+          </button>
+          <div class="export-row">
+            <button id="btn-export-fusion" type="button" class="btn btn-secondary btn-sm">
+              Fusion 360 .JSON
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm js-open-feedback">
+              Give Feedback
+            </button>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- How It Works / Technical Pipeline -->
+    <section id="pipeline" class="section-block">
+      <div class="section-header">
+        <h2>How the Grip Sense Pipeline Works</h2>
+        <p>From a 5-second webcam scan to a custom-fitted, low-cost 3D-printable arthritis aid.</p>
+      </div>
+
+      <div class="pipeline-grid">
+        <article class="card pipeline-card">
+          <span class="step-num">01 / VISION</span>
+          <h3>Computer Vision Landmarking</h3>
+          <p>
+            Captures live 21-point hand skeleton coordinates (MCP, PIP, DIP) via standard webcam using OpenCV &amp; MediaPipe—locally with zero specialized hardware.
+          </p>
+          <div class="code-chip">landmarks: [WRIST(0), MCP(5), PIP(6), DIP(7)]</div>
+        </article>
+
+        <article class="card pipeline-card">
+          <span class="step-num">02 / GEOMETRY</span>
+          <h3>2D Vector Joint Flexion Math</h3>
+          <p>
+            Computes flexion angles from dot product and vector magnitude with floating-point clamping—matching <code>src/hand_tracker.py</code>.
+          </p>
+          <div class="code-chip">cos_ang = clamp((ba · bc) / (|ba| * |bc|), -1, 1)</div>
+        </article>
+
+        <article class="card pipeline-card">
+          <span class="step-num">03 / CAD EXPORT</span>
+          <h3>Parametric Fusion 360 &amp; STL</h3>
+          <p>
+            Maps limited flexion ranges into wider diameters, gentler PIP grooves, and dorsal MCP saddles—exporting ready-to-slice STL or Fusion 360 parameter JSON.
+          </p>
+          <div class="code-chip">export: Grip_Outer_Diameter, PIP_Groove_Depth → .STL</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Compact, Ergonomic, Non-Distracting Feedback Strip -->
+    <section id="feedback" class="card feedback-strip" aria-label="Tester Feedback">
+      <div class="feedback-strip-copy">
+        <div class="feedback-strip-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+        </div>
+        <div>
+          <h3>Testing Grip Sense? Share Quick Feedback</h3>
+          <p>Rate ergonomics &amp; clarity in 15 seconds — optionally attach your tested grip dimensions.</p>
+        </div>
+      </div>
+      <div class="feedback-strip-actions">
+        <button type="button" class="btn btn-secondary btn-sm js-open-feedback-log">
+          Session Log <span id="strip-feedback-count" class="count-pill">0</span>
+        </button>
+        <button type="button" class="btn btn-primary btn-sm js-open-feedback">
+          Open Feedback Form
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <strong>Grip Sense</strong> — Open-source MediaPipe + Fusion 360 Arthritis Aid Pipeline · MIT License
+  </footer>
+
+  <!-- Ergonomic Slide-Over Feedback Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
+  <aside id="feedback-drawer" class="feedback-drawer" role="dialog" aria-modal="true" aria-label="Tester Feedback Drawer">
+    <div class="drawer-header">
+      <h3>
+        Tester Feedback
+        <span id="feedback-count" class="count-pill">0</span>
+      </h3>
+      <button id="btn-close-drawer" type="button" class="btn btn-ghost btn-sm" aria-label="Close feedback drawer">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="mode-tabs" role="tablist">
+        <button type="button" class="mode-tab active" data-fb-tab="form" role="tab">Give Feedback</button>
+        <button type="button" class="mode-tab" data-fb-tab="log" role="tab">Session Log</button>
+      </div>
+
+      <!-- Drawer Tab 1: Compact Feedback Form -->
+      <div id="fb-pane-form">
+        <form id="feedback-form" name="grip-sense-feedback" method="POST" data-netlify="true" class="form-grid">
+          <input type="hidden" name="form-name" value="grip-sense-feedback" />
+          <input type="hidden" id="nf-ratings" name="ratings_json" value="" />
+          <input type="hidden" id="nf-cad" name="cad_snapshot_json" value="" />
+
+          <div class="field-row-2">
+            <div class="field">
+              <label for="fb-name" class="field-label">Name (optional)</label>
+              <input id="fb-name" name="name" type="text" placeholder="Anonymous" />
+            </div>
+            <div class="field">
+              <label for="fb-role" class="field-label">Role</label>
+              <select id="fb-role" name="role">
+                <option value="Patient / Arthritis User">Patient / User</option>
+                <option value="Occupational Therapist / Clinician">Clinician / OT</option>
+                <option value="Judge / Reviewer">Judge / Reviewer</option>
+                <option value="Maker / 3D Printing Enthusiast">Maker / Dev</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">1. Ergonomic Comfort &amp; Fit</span>
+            <div class="rating-group" data-rating-key="ergonomics" role="group" aria-label="Ergonomic comfort rating">
+              <button type="button" class="rating-btn" data-value="1">1</button>
+              <button type="button" class="rating-btn" data-value="2">2</button>
+              <button type="button" class="rating-btn" data-value="3">3</button>
+              <button type="button" class="rating-btn" data-value="4">4</button>
+              <button type="button" class="rating-btn selected" data-value="5">5</button>
+            </div>
+            <div class="rating-captions">
+              <span>Needs work</span>
+              <span>Very comfortable</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">2. 3D Explorer &amp; Testing Clarity</span>
+            <div class="rating-group" data-rating-key="clarity" role="group" aria-label="3D explorer clarity rating">
+              <button type="button" class="rating-btn" data-value="1">1</button>
+              <button type="button" class="rating-btn" data-value="2">2</button>
+              <button type="button" class="rating-btn" data-value="3">3</button>
+              <button type="button" class="rating-btn" data-value="4">4</button>
+              <button type="button" class="rating-btn selected" data-value="5">5</button>
+            </div>
+            <div class="rating-captions">
+              <span>Confusing</span>
+              <span>Crystal clear</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">3. Likelihood to 3D Print / Recommend</span>
+            <div class="rating-group" data-rating-key="recommend" role="group" aria-label="Recommend rating">
+              <button type="button" class="rating-btn" data-value="1">1</button>
+              <button type="button" class="rating-btn" data-value="2">2</button>
+              <button type="button" class="rating-btn" data-value="3">3</button>
+              <button type="button" class="rating-btn" data-value="4">4</button>
+              <button type="button" class="rating-btn selected" data-value="5">5</button>
+            </div>
+            <div class="rating-captions">
+              <span>Unlikely</span>
+              <span>Definitely</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fb-comments" class="field-label">Comments or Suggestions</label>
+            <textarea
+              id="fb-comments"
+              name="comments"
+              placeholder="Groove depth, palm support, or other aids you'd like next..."
+            ></textarea>
+          </div>
+
+          <label class="toggle-row" for="fb-attach-params" style="margin-top: 0;">
+            <span>Attach current tested grip dimensions</span>
+            <input id="fb-attach-params" type="checkbox" checked />
+          </label>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            Submit Feedback
+          </button>
+        </form>
+      </div>
+
+      <!-- Drawer Tab 2: Session Log & Export -->
+      <div id="fb-pane-log" class="hidden" style="display: none; flex-direction: column; gap: 12px;">
+        <div class="log-actions">
+          <span style="font-size: 0.78rem; color: var(--text-muted);">Saved locally on this device</span>
+          <div class="toolbar-group">
+            <button id="export-feedback-json" type="button" class="btn btn-secondary btn-sm">JSON</button>
+            <button id="export-feedback-csv" type="button" class="btn btn-secondary btn-sm">CSV</button>
+            <button id="clear-feedback-log" type="button" class="btn btn-ghost btn-sm">Clear</button>
+          </div>
+        </div>
+        <div id="feedback-log-list" class="log-list"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

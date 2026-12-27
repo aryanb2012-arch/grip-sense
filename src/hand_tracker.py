@@ -1,5 +1,10 @@
 import math
 import cv2
+import time
+import mediapipe as mp
+from mediapipe.tasks import python
+from mediapipe.tasks.python import vision
+
 
 def angle_2d(a, b, c):
     ba = (a[0]-b[0], a[1]-b[1])
@@ -13,16 +18,32 @@ def angle_2d(a, b, c):
     deg = math.degrees(math.acos(cos_ang))
     return deg
 
+base_options = python.BaseOptions(model_asset_path="hand_landmarker.task")
+options = vision.HandLandmarkerOptions(base_options=base_options, running_mode=vision.RunningMode.VIDEO, num_hands=1)
+detector = vision.HandLandmarker.create_from_options(options)
 cap = cv2.VideoCapture(0)
 while True:
     ret, frame = cap.read()
+    frame = cv2.flip(frame, 1)
     if not ret:
         break
+    rgb_frame = cv2.cvtColor(frame,cv2.COLOR_BGR2RGB)
+    mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb_frame)
+    timestamp_ms = int(time.time() * 1000)
+    result = detector.detect_for_video(mp_image, timestamp_ms)
+    if result.hand_landmarks:
+        h, w, _ = frame.shape
+        for hand in result.hand_landmarks:
+            for lm in hand:
+                cx = int(lm.x * w)
+                cy = int(lm.y * h)
+                cv2.circle(frame, (cx, cy), 5, (0, 255, 0), -1)
     cv2.imshow("grip-sense", frame)
     if cv2.waitKey(1) & 0xFF == ord("q"):
         break
 cap.release()
 cv2.destroyAllWindows()
+detector.close()
 #print(f"{angle_2d((0, 0), (1, 0), (2, 0))} Degrees")
 
 
