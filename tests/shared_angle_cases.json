@@ -1,0 +1,60 @@
+{
+  "description": "Shared geometry test cases verified by both Python (src/geometry.py) and JavaScript (webapp/js/geometry.js).",
+  "angle_2d_cases": [
+    {
+      "name": "right_angle_90",
+      "a": [0.0, 1.0],
+      "b": [0.0, 0.0],
+      "c": [1.0, 0.0],
+      "expected": 90.0
+    },
+    {
+      "name": "straight_line_180",
+      "a": [0.0, 0.0],
+      "b": [1.0, 0.0],
+      "c": [2.0, 0.0],
+      "expected": 180.0
+    },
+    {
+      "name": "folded_back_0",
+      "a": [2.0, 0.0],
+      "b": [0.0, 0.0],
+      "c": [1.0, 0.0],
+      "expected": 0.0
+    },
+    {
+      "name": "overlapping_a_and_b_returns_null",
+      "a": [1.0, 1.0],
+      "b": [1.0, 1.0],
+      "c": [2.0, 1.0],
+      "expected": null
+    },
+    {
+      "name": "overlapping_c_and_b_returns_null",
+      "a": [0.0, 1.0],
+      "b": [1.0, 1.0],
+      "c": [1.0, 1.0],
+      "expected": null
+    }
+  ],
+  "normalized_cases": [
+    {
+      "name": "non_square_1600x900_true_90",
+      "a": [0.5625, 0.6111111111111112],
+      "b": [0.5, 0.5],
+      "c": [0.5625, 0.3888888888888889],
+      "image_width": 1600,
+      "image_height": 900,
+      "expected": 90.0
+    },
+    {
+      "name": "non_square_640x480_straight_180",
+      "a": [0.2, 0.5],
+      "b": [0.5, 0.5],
+      "c": [0.8, 0.5],
+      "image_width": 640,
+      "image_height": 480,
+      "expected": 180.0
+    }
+  ]
+}

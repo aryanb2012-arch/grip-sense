@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Grip Sense — Shared Geometry Tests (JS)</title>
+  <style>
+    body { font-family: monospace; background: #0B0F14; color: #F1F5F9; padding: 24px; line-height: 1.6; }
+    .pass { color: #00E5A3; }
+    .fail { color: #F87171; }
+    h1 { color: #00E5A3; margin-top: 0; }
+  </style>
+</head>
+<body>
+  <h1>Grip Sense — Shared JS Geometry Tests</h1>
+  <p>Run from repo root with <code>python3 -m http.server 8000</code> and open <code>http://localhost:8000/webapp/test-geometry.html</code>.</p>
+  <pre id="output">Running tests...</pre>
+
+  <script type="module">
+    import { angle2D, angleFromNormalized, computeHandAngles } from './js/geometry.js';
+
+    const out = document.getElementById('output');
+    const lines = [];
+    let passed = 0;
+    let failed = 0;
+
+    function assert(name, condition, detail = '') {
+      if (condition) {
+        passed++;
+        lines.push(`PASS: ${name}`);
+      } else {
+        failed++;
+        lines.push(`FAIL: ${name} ${detail}`);
+      }
+    }
+
+    const res = await fetch('../tests/shared_angle_cases.json');
+    const fixture = await res.json();
+
+    for (const c of fixture.angle_2d_cases) {
+      try {
+        const actual = angle2D(c.a, c.b, c.c);
+        const ok = c.expected === null ? actual === null : Math.abs(actual - c.expected) < 1e-4;
+        assert(`angle2D/${c.name}`, ok, `(expected ${c.expected}, got ${actual})`);
+      } catch (e) {
+        assert(`angle2D/${c.name}`, false, `(threw: ${e.message})`);
+      }
+    }
+
+    for (const c of fixture.normalized_cases) {
+      try {
+        const actual = angleFromNormalized(c.a, c.b, c.c, c.image_width, c.image_height);
+        const ok = c.expected === null ? actual === null : Math.abs(actual - c.expected) < 1e-4;
+        assert(`angleFromNormalized/${c.name}`, ok, `(expected ${c.expected}, got ${actual})`);
+      } catch (e) {
+        assert(`angleFromNormalized/${c.name}`, false, `(threw: ${e.message})`);
+      }
+    }
+
+    // Also verify computeHandAngles returns { fingers, thumb } on 21 points
+    try {
+      const pts = Array.from({ length: 21 }, () => ({ x: 0.5, y: 0.9 }));
+      pts[1] = { x: 0.6, y: 0.9 }; pts[2] = { x: 0.7, y: 0.9 };
+      pts[3] = { x: 0.8, y: 0.9 }; pts[4] = { x: 0.9, y: 0.9 };
+      for (const base of [5, 9, 13, 17]) {
+        pts[base] = { x: 0.5, y: 0.7 };
+        pts[base + 1] = { x: 0.5, y: 0.5 };
+        pts[base + 2] = { x: 0.5, y: 0.3 };
+        pts[base + 3] = { x: 0.5, y: 0.1 };
+      }
+      const hand = computeHandAngles(pts, 1000, 1000);
+      assert(
+        'computeHandAngles/straight_hand',
+        Math.abs(hand.fingers.index.pip - 180) < 1e-4 && Math.abs(hand.thumb.ip - 180) < 1e-4,
+        `(got index.pip=${hand?.fingers?.index?.pip}, thumb.ip=${hand?.thumb?.ip})`
+      );
+    } catch (e) {
+      assert('computeHandAngles/straight_hand', false, `(threw: ${e.message})`);
+    }
+
+    lines.push(`\nTotal: ${passed} passed, ${failed} failed`);
+    out.innerHTML = lines
+      .map((l) => `<span class="${l.startsWith('PASS') ? 'pass' : l.startsWith('FAIL') ? 'fail' : ''}">${l}</span>`)
+      .join('\n');
+  </script>
+</body>
+</html>

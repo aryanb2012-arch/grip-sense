@@ -1,0 +1,15 @@
+# Personal hand measurement data (keep private, never commit to GitHub)
+grip_data.json
+data/
+*.hand.json
+
+# OS & editor artifacts
+.DS_Store
+**/.DS_Store
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
