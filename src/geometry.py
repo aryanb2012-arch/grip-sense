@@ -10,6 +10,35 @@ from typing import Optional, Tuple
 
 Point2D = Tuple[float, float]
 
+FINGER_JOINT_TRIPLETS = {
+    "index": {
+        "mcp": (0,5,6),
+        "pip": (5,6,7),
+        "dip": (6,7,8),
+    },
+    "middle": {
+        "mcp": (0,9,10),
+        "pip": (9,10,11),
+        "dip": (10,11,12),
+    },
+    "ring": {
+        "mcp": (0,13,14),
+        "pip": (13,14,15),
+        "dip": (14,15,16),
+    },
+    "pinky": {
+        "mcp": (0,17,18),
+        "pip": (17,18,19),
+        "dip": (18,19,20),
+    },
+}
+
+THUMB_JOINT_TRIPLETS = {
+    "cmc": (0,1,2),
+    "mcp": (1,2,3),
+    "ip": (2,3,4),
+}
+
 
 def angle_2d(a: Point2D, b: Point2D, c: Point2D) -> Optional[float]:
     """Return the interior angle ABC in degrees [0, 180], or None if a vector has zero length.
@@ -60,3 +89,35 @@ def angle_from_normalized(
     b_px = (b[0] * image_width, b[1] * image_height)
     c_px = (c[0] * image_width, c[1] * image_height)
     return angle_2d(a_px, b_px, c_px)
+
+def compute_hand_angles(landmarks, image_width, image_height):
+    if len(landmarks) != 21:
+        raise ValueError("Expected 21 hand landmarks")
+    fingers = {}
+    for finger_name, joints in FINGER_JOINT_TRIPLETS.items():
+        fingers[finger_name] = {}
+        for joint_name, (i,j,k) in joints.items():
+            fingers[finger_name][joint_name] = angle_from_normalized(
+                landmarks[i],
+                landmarks[j],
+                landmarks[k],
+                image_width,
+                image_height,
+        )
+    thumb = {}
+    for joint_name, (i,j,k) in THUMB_JOINT_TRIPLETS.items():
+        thumb[joint_name] = angle_from_normalized(
+            landmarks[i],
+            landmarks[j],
+            landmarks[k],
+            image_width,
+            image_height,
+        )
+    return {
+        "fingers": fingers,
+        "thumb": thumb,
+    }
+
+
+
+
