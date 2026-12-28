@@ -4,6 +4,7 @@ import time
 import mediapipe as mp
 from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
+import json
 
 
 def angle_2d(a, b, c):
@@ -22,6 +23,7 @@ base_options = python.BaseOptions(model_asset_path="hand_landmarker.task")
 options = vision.HandLandmarkerOptions(base_options=base_options, running_mode=vision.RunningMode.VIDEO, num_hands=1)
 detector = vision.HandLandmarker.create_from_options(options)
 cap = cv2.VideoCapture(0)
+current_angle = None
 while True:
     ret, frame = cap.read()
     frame = cv2.flip(frame, 1)
@@ -45,10 +47,21 @@ while True:
             dip_px = (dip.x * w, dip.y * h)
             pip_px = (pip.x * w, pip.y * h)
             angle = angle_2d(mcp_px, pip_px, dip_px)
+            current_angle = angle
             cv2.putText(frame, f"{int(angle)} Degrees", (50,50), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2) 
     cv2.imshow("grip-sense", frame)
-    if cv2.waitKey(1) & 0xFF == ord("q"):
+    key = cv2.waitKey(1) & 0xFF
+    if key == ord("q"):
         break
+    elif key == ord("s"):
+        if current_angle != None:
+            data = {
+                "index_pip_angle": round(current_angle, 2),
+                "index_pip_flexion": round(180 - current_angle, 2)
+            }
+            with open("grip_data.json", "w") as f:
+                json.dump(data, f, indent=4)
+                print("Saved grip_data.json!")
 cap.release()
 cv2.destroyAllWindows()
 detector.close()
