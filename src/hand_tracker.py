@@ -38,6 +38,14 @@ while True:
                 cx = int(lm.x * w)
                 cy = int(lm.y * h)
                 cv2.circle(frame, (cx, cy), 5, (0, 255, 0), -1)
+            mcp = hand[5]
+            pip = hand[6]
+            dip = hand[7]
+            mcp_px = (mcp.x * w, mcp.y * h)
+            dip_px = (dip.x * w, dip.y * h)
+            pip_px = (pip.x * w, pip.y * h)
+            angle = angle_2d(mcp_px, pip_px, dip_px)
+            cv2.putText(frame, f"{int(angle)} Degrees", (50,50), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2) 
     cv2.imshow("grip-sense", frame)
     if cv2.waitKey(1) & 0xFF == ord("q"):
         break
