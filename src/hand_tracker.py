@@ -6,7 +6,7 @@ from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
 import json
 
-def main()
+def main():
     base_options = python.BaseOptions(model_asset_path="hand_landmarker.task")
     options = vision.HandLandmarkerOptions(base_options=base_options, running_mode=vision.RunningMode.VIDEO, num_hands=1)
     detector = vision.HandLandmarker.create_from_options(options)
@@ -61,8 +61,6 @@ def main()
 
                 if angle is not None:
                     cv2.putText(frame, f"{int(angle)} Degrees", (50, 50), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
-
-                cv2.putText(frame, f"{int(angle)} Degrees", (50,50), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2) 
         
         cv2.imshow("grip-sense", frame)
         key = cv2.waitKey(1) & 0xFF
@@ -70,7 +68,7 @@ def main()
         if key == ord("q"):
             break
         elif key == ord("s"):
-            if current_angle != None:
+            if current_angle is not None:
                 data = {
                     "index_pip_angle": round(current_angle, 2),
                     "index_pip_flexion": round(180 - current_angle, 2)
