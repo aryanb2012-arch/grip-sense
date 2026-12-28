@@ -10,11 +10,12 @@ An open-source **Python + Fusion 360** pipeline that uses MediaPipe computer vis
 
 1. **Computer Vision Tracking:** Captures live hand landmarks (MCP, PIP, and DIP joints) via webcam using OpenCV and MediaPipe.
 2. **Joint Angle Calculation:** Computes finger flexion angles from scratch using 2D vector geometry (dot product and magnitude) with floating-point clamping.
-3. **Parametric CAD Generation:** Maps measured joint mobility data to Fusion 360 parameters to export custom-fitted, 3D-printable ergonomic grip aids.
+3. **JSON Data Export:** Snapshots both the interior joint angle and clinical flexion (`180 - interior_angle`) to `grip_data.json` on keypress.
+4. **Parametric CAD Generation*(In Progress)*:** Maps measured joint mobility data to Fusion 360 parameters to export custom-fitted, 3D-printable ergonomic grip aids.
 
 ---
 
-## Project Structure
+## Project Structure, Setup and Usage
 
 ```text
 grip-sense/
@@ -25,6 +26,10 @@ grip-sense/
 ├── LICENSE
 └── README.md
 ```
+1. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+
 ## License
 
 This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
