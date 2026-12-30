@@ -1,4 +1,5 @@
-import { angle2D } from './math.js';
+import { computeHandAngles } from './geometry.js';
+
 
 const HAND_CONNECTIONS = [
   [0, 1], [1, 2], [2, 3], [3, 4],       // Thumb
@@ -105,17 +106,30 @@ export class LiveHandTracker {
 
     if (result.landmarks && result.landmarks.length > 0) {
       const lm = result.landmarks[0];
+      const angles = computeHandAngles(lm, this.canvasEl.width, this.canvasEl.height);
+
       this._drawHand(lm);
 
       // Compute flexion angles (degrees bent from straight 180°) using ported angle2D()
       // Average Index (5,6,7,8) & Middle (9,10,11,12) for stable clinical readout
-      const idxMCP = 180 - angle2D(lm[0], lm[5], lm[6]);
-      const idxPIP = 180 - angle2D(lm[5], lm[6], lm[7]);
-      const idxDIP = 180 - angle2D(lm[6], lm[7], lm[8]);
+      const idxMCP = 180 - angles.fingers.index.mcp;
+      const idxPIP = 180 - angles.fingers.index.pip;
+      const idxDIP = 180 - angles.fingers.index.dip;
 
-      const midMCP = 180 - angle2D(lm[0], lm[9], lm[10]);
-      const midPIP = 180 - angle2D(lm[9], lm[10], lm[11]);
-      const midDIP = 180 - angle2D(lm[10], lm[11], lm[12]);
+      const midMCP = 180 - angles.fingers.middle.mcp;
+      const midPIP = 180 - angles.fingers.middle.pip;
+      const midDIP = 180 - angles.fingers.middle.dip;
+
+            if (
+        angles.fingers.index.mcp === null ||
+        angles.fingers.index.pip === null ||
+        angles.fingers.index.dip === null ||
+        angles.fingers.middle.mcp === null ||
+        angles.fingers.middle.pip === null ||
+        angles.fingers.middle.dip === null
+      ) {
+        return;
+      }
 
       const rawMCP = clamp((idxMCP + midMCP) / 2, 20, 90);
       const rawPIP = clamp((idxPIP + midPIP) / 2, 25, 100);
