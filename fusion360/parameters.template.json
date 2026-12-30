@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "aid_design": "fingerless_forearm_to_pip_open_c_shell",
+  "aid_design": "fingerless_forearm_to_pip_flat_tpu_wrap",
   "units": {
     "angles": "deg",
     "dimensions": "mm"
@@ -32,12 +32,12 @@
     "note": "Kept null until measured via tape measure or a validated camera-scale calibration method.",
     "forearm_circumference_mm": null,
     "wrist_circumference_mm": null,
-    "palm_width_mm": null,
+    "palm_circumference_mm": null,
     "forearm_length_mm": null,
     "palm_length_mm": null,
     "pip_trim_offset_mm": null,
-    "open_seam_gap_mm": null,
-    "tpu_wall_thickness_mm": 2.4,
+    "wrap_gap_mm": null,
+    "tpu_wall_thickness_mm": 2.2,
     "pla_stay_thickness_mm": 3.0
   }
 }

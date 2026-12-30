@@ -11,8 +11,8 @@ An open-source **Python + Fusion 360** pipeline that uses MediaPipe computer vis
 Instead of a rigid full-hand cast or closed fingertip caps, the Grip Sense v1 aid is a **fingerless, goalkeeper-glove-style ergonomic sleeve**:
 
 - **Coverage:** Extends from the **lower forearm**, across the **wrist** and **palm**, up to the **mid-fingers (around the PIP joints)** with the **fingertips trimmed open** for touch, typing, breathability, and everyday gripping.
-- **Open-Back C-Shell Architecture:** Modeled in Fusion 360 as a 4-plane open-back C-shell secured with soft straps—making it painless to put on over swollen MCP/PIP knuckles and practical to 3D print with minimal supports.
-- **TPU-First Multi-Material Build:** Flexible **TPU 95A** for the main slip-on/wrap sleeve body, paired with an optional snap-in **PLA dorsal forearm/wrist stay** when extra wrist stability is needed (no dual-extruder printer required).
+- **Flat-Printed Wrap Architecture:** Modeled in Fusion 360 as a single parametric 2D flat pattern extruded in flexible TPU (with living-hinge palm relief slots, PIP finger cuffs, thumb cutout, and soft Velcro strap slots)—prints **100% flat with zero supports**, puts the smooth build-plate surface against the skin, and wraps on without painful pulling over swollen MCP/PIP knuckles.
+- **TPU-First Multi-Material Build:** Flexible **TPU 95A** for the main wrap body, paired with an optional slide-in **PLA dorsal forearm/wrist stay** when extra wrist stability is needed (no dual-extruder printer required).
 - **Parametric Inputs:** Driven primarily by measured **MCP and PIP joint angles** exported to `grip_data.json` (keeping measured angles strictly separate from linear tape-measure dimensions until a calibrated camera-sizing method is validated).
 
 See [fusion360/DESIGN_SPEC.md](fusion360/DESIGN_SPEC.md) and [fusion360/parameters.template.json](fusion360/parameters.template.json) for the complete Fusion 360 lofting workflow, user parameters, and print settings.
@@ -34,7 +34,7 @@ See [fusion360/DESIGN_SPEC.md](fusion360/DESIGN_SPEC.md) and [fusion360/paramete
 ```text
 grip-sense/
 ├── fusion360/
-│   ├── DESIGN_SPEC.md              # Option B open-back C-shell CAD & TPU/PLA print spec
+│   ├── DESIGN_SPEC.md              # Option A flat-printed TPU wrap & PLA stay CAD spec
 │   └── parameters.template.json    # Versioned JSON schema (angles separate from dimensions)
 ├── grip-sense-docs/                # Research paper & project documentation
 ├── src/
