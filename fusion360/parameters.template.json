@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "aid_design": "fingerless_forearm_to_pip_open_c_shell",
+  "units": {
+    "angles": "deg",
+    "dimensions": "mm"
+  },
+  "capture": {
+    "hand_side": null,
+    "captured_at_utc": null,
+    "image_width_px": null,
+    "image_height_px": null,
+    "calibration_method": "aspect_ratio_pixel_scaling_2d_uncalibrated_mm",
+    "angle_convention": "interior_angle_deg_0_to_180"
+  },
+  "measured_angles": {
+    "fingers": {
+      "index": { "mcp": null, "pip": null, "dip": null },
+      "middle": { "mcp": null, "pip": null, "dip": null },
+      "ring": { "mcp": null, "pip": null, "dip": null },
+      "pinky": { "mcp": null, "pip": null, "dip": null }
+    },
+    "thumb": {
+      "cmc": null,
+      "mcp": null,
+      "ip": null,
+      "note": "2D thumb angles are subject to out-of-plane opposition foreshortening."
+    },
+    "wrist_extension_deg": null
+  },
+  "sleeve_dimensions_mm": {
+    "note": "Kept null until measured via tape measure or a validated camera-scale calibration method.",
+    "forearm_circumference_mm": null,
+    "wrist_circumference_mm": null,
+    "palm_width_mm": null,
+    "forearm_length_mm": null,
+    "palm_length_mm": null,
+    "pip_trim_offset_mm": null,
+    "open_seam_gap_mm": null,
+    "tpu_wall_thickness_mm": 2.4,
+    "pla_stay_thickness_mm": 3.0
+  }
+}
