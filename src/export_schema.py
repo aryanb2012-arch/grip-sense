@@ -52,4 +52,41 @@ def build_measurement_export(
              - "measured_angles": {"fingers": ..., "thumb": ...}
              - "grip_dimensions": {}   # intentionally empty until sizing is validated
     """
-    raise NotImplementedError("Implement build_measurement_export here")
+    normalized_hand_side = hand_side.lower()
+    if normalized_hand_side not in VALID_HAND_SIDES:
+        raise ValueError("Invalid hand_side")
+
+    if image_height_px <= 0:
+        raise ValueError("Invalid")
+    if image_width_px <= 0:
+        raise ValueError("Invalid")
+    if captured_at_utc is None:
+         captured_at_utc = datetime.now(timezone.utc).isoformat()
+    rounded_fingers = {
+        finger: {joint: _round_or_none(angle) for joint, angle in joints.items()}
+        for finger, joints in hand_angles["fingers"].items()
+    }
+
+    rounded_thumb = {
+        joint: _round_or_none(angle)
+        for joint, angle in hand_angles["thumb"].items()
+    }
+    dictionary = {
+        "schema_version": SCHEMA_VERSION,
+        "aid_design": "fingerless_forearm_to_pip_flat_tpu_wrap",
+        "units": {"angles": "deg", "dimensions": "mm"},
+        "capture": {
+            "hand_side": normalized_hand_side,
+            "captured_at_utc": captured_at_utc,
+            "image_width_px": image_width_px,
+            "image_height_px": image_height_px,
+            "calibration_method": calibration_method,
+            "angle_convention": "interior_angle_deg_0_to_180",
+        },
+        "measured_angles": {
+            "fingers": rounded_fingers,
+            "thumb": rounded_thumb,
+        },
+        "grip_dimensions": {},
+    }
+    return dictionary
