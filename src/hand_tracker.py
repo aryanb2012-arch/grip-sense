@@ -1,4 +1,5 @@
-from src.geometry import compute_hand_angles
+from geometry import compute_hand_angles
+from export_schema import build_measurement_export
 import cv2
 import time
 import mediapipe as mp
@@ -61,9 +62,20 @@ def main():
             break
         elif key == ord("s"):
             if current_angles is not None:
-                with open("grip_data.json", "w") as f:
-                    json.dump(current_angles, f, indent=4)
-                    print("Saved grip_data.json!")
+                hand_side(
+                    result.handedness[0][0].category_name.lower()
+                    if result.handedness
+                    else "unknown"
+                )
+            payload = build_measurement_export(
+                current_angles,
+                hand_side=hand_side,
+                image_height_px=h,
+                image_width_px=w,
+            )
+            with open("grip_data.json", "w", encoding="utf-8") as f:
+                json.dump(payload, f, indent=2)
+            print("Saved grip_data.json!")
     
     cap.release()
     cv2.destroyAllWindows()

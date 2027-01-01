@@ -38,13 +38,17 @@ grip-sense/
 │   └── parameters.template.json    # Versioned JSON schema (angles separate from dimensions)
 ├── grip-sense-docs/                # Research paper & project documentation
 ├── src/
+│   ├── export_schema.py            # Versioned Fusion 360 JSON export builder
 │   ├── geometry.py                 # Pure 2D hand geometry (Python, all fingers + thumb)
-│   └── hand_tracker.py             # Live OpenCV + MediaPipe hand-tracking app
+│   ├── hand_tracker.py             # Live OpenCV + MediaPipe hand-tracking app
+│   └── validation.py               # Goniometer comparison metrics (Mean Bias & RMSE)
 ├── tests/
 │   ├── shared_angle_cases.json     # Shared Python/JS validation test cases
+│   ├── test_export_schema.py
 │   ├── test_geometry.py
 │   ├── test_hand_angles.py
-│   └── test_shared_cases.py
+│   ├── test_shared_cases.py
+│   └── test_validation.py
 ├── webapp/
 │   ├── index.html                  # Live browser testing dashboard
 │   ├── test-geometry.html          # In-browser shared JS unit test runner

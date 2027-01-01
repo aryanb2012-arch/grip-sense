@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Grip Sense — Precision 3D Arthritis Aid Studio</title>
+  <title>Grip Sense — Fingerless TPU Wrap CAD Studio</title>
   <meta
     name="description"
-    content="Grip Sense uses MediaPipe hand-joint mobility tracking and parametric CAD to generate custom-fitted, 3D-printable arthritis grip aids."
+    content="Grip Sense uses MediaPipe hand-joint mobility tracking and parametric CAD to design custom-fitted, flat-printed fingerless TPU arthritis sleeves."
   />
 
   <!-- Fonts: Inter (UI Labels) & JetBrains Mono (Numeric Readouts) -->
@@ -34,7 +34,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a href="#studio" class="brand">
-        <!-- Custom Grip Sense Emblem: Ergonomic Tri-Lobe Cross-Section + Joint Vector Nodes -->
+        <!-- Custom Grip Sense Emblem -->
         <div class="brand-mark" aria-hidden="true">
           <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
@@ -43,17 +43,14 @@
                 <stop offset="100%" stop-color="#38BDF8" />
               </linearGradient>
             </defs>
-            <!-- Outer ergonomic tri-lobe contour -->
             <path
               d="M16 3.5C21.8 3.5 27.2 7.6 28 13.6C28.7 18.8 25.3 24.4 20.4 26.8C15.8 29 9.8 28.1 6.4 24.1C3.1 20.2 3.2 13.8 6.2 9.4C8.5 6 12 3.5 16 3.5Z"
               stroke="url(#gs-ring)"
               stroke-width="2.1"
               stroke-linecap="round"
             />
-            <!-- Inner utensil bore & vector joint angle arc -->
             <circle cx="16" cy="16" r="4.2" fill="#0B0F14" stroke="#00E5A3" stroke-width="1.8" />
             <path d="M10.2 12.2L16 16L22.5 11.4" stroke="#F1F5F9" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" />
-            <!-- MCP / PIP / DIP biometric nodes -->
             <circle cx="10.2" cy="12.2" r="2.1" fill="#00E5A3" />
             <circle cx="22.5" cy="11.4" r="2.1" fill="#00E5A3" />
             <circle cx="16" cy="24.6" r="1.9" fill="#00E5A3" />
@@ -61,7 +58,7 @@
         </div>
         <div class="brand-wordmark">
           <div class="brand-title">Grip<span class="accent">Sense</span></div>
-          <div class="brand-sub">Biometric CAD Studio</div>
+          <div class="brand-sub">Option A · Flat TPU Wrap</div>
         </div>
       </a>
 
@@ -78,7 +75,7 @@
         <button id="btn-upload-model" type="button" class="btn btn-secondary btn-sm" title="Preview your own Fusion 360 .STL or .GLB export in this 3D studio">
           Load Fusion 360 CAD
         </button>
-        <button id="btn-top-export-stl" type="button" class="btn btn-primary btn-sm" title="Download a watertight 3D-printable .STL mesh">
+        <button id="btn-top-export-stl" type="button" class="btn btn-primary btn-sm" title="Download the Option A TPU wrap mesh as .STL">
           Export .STL
         </button>
       </div>
@@ -91,32 +88,32 @@
       <div class="hero-copy">
         <div class="hero-eyebrow">
           <span class="hero-dot" aria-hidden="true"></span>
-          MediaPipe CV → Parametric Fusion 360 Pipeline
+          Option A · Fingerless Forearm-to-PIP TPU Wrap + PLA Stay
         </div>
-        <h1>Custom-Fitted <span>Arthritis Grip Aids</span>, Driven by Joint Mobility</h1>
+        <h1>Fingerless <span>Arthritis Support Sleeve</span>, Flat-Printed in TPU</h1>
         <p>
-          Inspect the 3D ergonomic utensil &amp; pen grip in 360°, measure real-time MCP/PIP/DIP flexion via webcam or clinical presets, analyze pressure relief, and export 3D-printable STL or Fusion 360 parameters.
+          Explore the open-tip ergonomic wrap running from lower forearm to mid-finger PIP joints. Toggle <strong>Flat Print</strong> to see the zero-support build-plate layout, measure MCP &amp; PIP angles via webcam or presets, and export STL or Fusion 360 parameters.
         </p>
       </div>
       <div class="hero-kpis" aria-label="Live Ergonomic Summary">
         <div class="kpi-pill">
           <div class="kpi-pill-label">Strain Relief</div>
-          <div id="kpi-strain" class="kpi-pill-val">-56%</div>
+          <div id="kpi-strain" class="kpi-pill-val">-48%</div>
         </div>
         <div class="kpi-pill">
-          <div class="kpi-pill-label">Outer Ø</div>
-          <div id="kpi-diameter" class="kpi-pill-val">32.4 mm</div>
+          <div class="kpi-pill-label">Total Length</div>
+          <div id="kpi-length" class="kpi-pill-val">203 mm</div>
         </div>
         <div class="kpi-pill">
-          <div class="kpi-pill-label">Print Time</div>
-          <div id="kpi-print" class="kpi-pill-val">~54 min</div>
+          <div class="kpi-pill-label">Flat TPU Print</div>
+          <div id="kpi-print" class="kpi-pill-val">~115 min</div>
         </div>
       </div>
     </section>
 
     <!-- Main Split Studio Workspace -->
     <section class="studio-grid" aria-label="3D Studio and Mobility Tester">
-      <!-- Left: Interactive 3D / VR-Style Studio Viewport -->
+      <!-- Left: Interactive 3D Studio Viewport -->
       <div class="card viewer-card">
         <div class="viewer-toolbar">
           <div class="toolbar-group" role="group" aria-label="View Mode">
@@ -133,7 +130,7 @@
             <div class="seg-group">
               <button type="button" class="seg-btn" data-cam="iso">Iso</button>
               <button type="button" class="seg-btn" data-cam="side">Side</button>
-              <button type="button" class="seg-btn" data-cam="bore">Bore</button>
+              <button type="button" class="seg-btn" data-cam="dorsal">Dorsal</button>
               <button type="button" class="seg-btn" data-cam="top">Top</button>
             </div>
             <button id="btn-autorotate" type="button" class="btn btn-secondary btn-sm">Auto-Orbit</button>
@@ -141,33 +138,33 @@
         </div>
 
         <div id="viewport-stage" class="viewport-stage">
-          <canvas id="three-canvas" aria-label="Interactive 3D ergonomic grip model"></canvas>
+          <canvas id="three-canvas" aria-label="Interactive 3D fingerless forearm-to-PIP TPU wrap model"></canvas>
 
           <!-- Compact Telemetry Strip -->
           <div class="viewport-hud" aria-label="Live CAD Telemetry">
             <div class="hud-chip">
-              <div class="hud-chip-label">Outer Ø</div>
-              <div id="hud-outer-dia" class="hud-chip-value">32.4 mm</div>
+              <div class="hud-chip-label">Length</div>
+              <div id="hud-length" class="hud-chip-value">203 mm</div>
             </div>
             <div class="hud-chip">
-              <div class="hud-chip-label">PIP Groove</div>
-              <div id="hud-groove" class="hud-chip-value">2.8 mm</div>
+              <div class="hud-chip-label">PIP Trim</div>
+              <div id="hud-pip-trim" class="hud-chip-value">32 mm</div>
             </div>
             <div class="hud-chip">
-              <div class="hud-chip-label">Flare</div>
-              <div id="hud-flare" class="hud-chip-value">17.2°</div>
+              <div class="hud-chip-label">Wrist Ext</div>
+              <div id="hud-wrist" class="hud-chip-value">18°</div>
             </div>
             <div class="hud-chip">
-              <div class="hud-chip-label">Bore</div>
-              <div id="hud-bore" class="hud-chip-value">9.5 mm</div>
+              <div class="hud-chip-label">TPU Wall</div>
+              <div id="hud-wall" class="hud-chip-value">2.4 mm</div>
             </div>
             <div class="hud-chip">
               <div class="hud-chip-label">Mass</div>
-              <div id="hud-weight" class="hud-chip-value">14.2 g</div>
+              <div id="hud-weight" class="hud-chip-value">36.0 g</div>
             </div>
             <div class="hud-chip">
               <div class="hud-chip-label">Relief</div>
-              <div id="hud-strain" class="hud-chip-value">-56%</div>
+              <div id="hud-strain" class="hud-chip-value">-48%</div>
             </div>
           </div>
 
@@ -175,7 +172,7 @@
           <div id="custom-model-banner" class="custom-model-banner hidden">
             <span>Custom CAD: <strong id="custom-model-name" class="mono"></strong></span>
             <button id="btn-return-parametric" type="button" class="btn btn-primary btn-sm">
-              Back to Parametric
+              Back to Option A
             </button>
           </div>
 
@@ -186,7 +183,7 @@
             <div class="heatmap-scale">
               <span>Relieved</span>
               <span>Moderate</span>
-              <span>Pinch Peak</span>
+              <span>Flex Peak</span>
             </div>
           </div>
 
@@ -194,9 +191,9 @@
           <div id="clip-control" class="clip-control hidden">
             <label for="slider-clip">
               <span>Cross-Section Slice</span>
-              <span id="val-clip" class="mono">30 mm</span>
+              <span id="val-clip" class="mono">60 mm</span>
             </label>
-            <input id="slider-clip" type="range" min="-25" max="30" step="1" value="30" />
+            <input id="slider-clip" type="range" min="-60" max="60" step="2" value="60" />
           </div>
 
           <!-- Drag & Drop Overlay -->
@@ -220,27 +217,28 @@
           </div>
         </div>
 
-        <!-- Bottom Material & Toggle Bar -->
+        <!-- Bottom Material & Mode Toggles -->
         <div class="viewer-footer">
           <div class="toolbar-group" role="group" aria-label="3D Print Material">
             <span class="toolbar-label">Material</span>
             <div class="seg-group">
-              <button type="button" class="seg-btn active" data-mat="pla">Matte PLA</button>
-              <button type="button" class="seg-btn" data-mat="tpu">Soft TPU</button>
+              <button type="button" class="seg-btn active" data-mat="tpu">Soft TPU</button>
+              <button type="button" class="seg-btn" data-mat="pla">Matte PLA</button>
               <button type="button" class="seg-btn" data-mat="silicone">Silicone</button>
               <button type="button" class="seg-btn" data-mat="wireframe">Wireframe</button>
             </div>
           </div>
 
           <div class="toolbar-group">
+            <button id="btn-flat-print" type="button" class="btn btn-secondary btn-sm">Flat Print</button>
+            <button id="btn-model-hand" type="button" class="btn btn-secondary btn-sm active">Model Hand</button>
+            <button id="btn-pla-stay" type="button" class="btn btn-secondary btn-sm active">PLA Stay</button>
             <button id="btn-hotspots" type="button" class="btn btn-secondary btn-sm active">Hotspots</button>
-            <button id="btn-pen-ref" type="button" class="btn btn-secondary btn-sm active">Pen Ref</button>
-            <span class="viewer-hint">Orbit: Drag · Zoom: Scroll · Drop .STL/.GLB</span>
           </div>
         </div>
       </div>
 
-      <!-- Right: Mobility Tester & Parametric Controls -->
+      <!-- Right: Mobility Tester & Option A Parametric Controls -->
       <aside class="card panel-card" aria-label="Mobility Tester Controls">
         <div class="mode-tabs" role="tablist">
           <button type="button" class="mode-tab active" data-tab="manual" role="tab">
@@ -276,13 +274,13 @@
           </div>
 
           <div style="margin-top: 16px;">
-            <h2 class="panel-section-title">Joint Flexion &amp; Geometry</h2>
+            <h2 class="panel-section-title">MCP / PIP Angles &amp; Wrap Fit</h2>
             <div class="slider-group">
               <div class="slider-row">
                 <div class="slider-header">
                   <div>
                     <label for="slider-mcp" class="slider-label">MCP Joint Flexion</label>
-                    <div class="slider-sub">Base knuckle comfortable bend</div>
+                    <div class="slider-sub">Drives palm arch &amp; flex relief slots</div>
                   </div>
                   <span id="val-mcp" class="slider-value">48°</span>
                 </div>
@@ -293,7 +291,7 @@
                 <div class="slider-header">
                   <div>
                     <label for="slider-pip" class="slider-label">PIP Joint Flexion</label>
-                    <div class="slider-sub">Middle finger joint bend</div>
+                    <div class="slider-sub">Drives open-tip PIP cuff flare (fingertips free)</div>
                   </div>
                   <span id="val-pip" class="slider-value">54°</span>
                 </div>
@@ -303,34 +301,34 @@
               <div class="slider-row">
                 <div class="slider-header">
                   <div>
-                    <label for="slider-dip" class="slider-label">DIP Joint Flexion</label>
-                    <div class="slider-sub">Fingertip joint bend</div>
+                    <label for="slider-wrist" class="slider-label">Wrist Extension (Neutral)</label>
+                    <div class="slider-sub">Default 15°–20° functional wrist support</div>
                   </div>
-                  <span id="val-dip" class="slider-value">36°</span>
+                  <span id="val-wrist" class="slider-value">18°</span>
                 </div>
-                <input id="slider-dip" type="range" min="15" max="75" step="1" value="36" />
+                <input id="slider-wrist" type="range" min="0" max="30" step="1" value="18" />
               </div>
 
               <div class="slider-row">
                 <div class="slider-header">
                   <div>
-                    <label for="slider-shaft" class="slider-label">Pen / Utensil Shaft Ø</label>
-                    <div class="slider-sub">Inner channel fit diameter</div>
+                    <label for="slider-forearm" class="slider-label">Forearm Sleeve Length</label>
+                    <div class="slider-sub">Lower forearm coverage below wrist</div>
                   </div>
-                  <span id="val-shaft" class="slider-value">9.5 mm</span>
+                  <span id="val-forearm" class="slider-value">95 mm</span>
                 </div>
-                <input id="slider-shaft" type="range" min="6.5" max="16.0" step="0.5" value="9.5" />
+                <input id="slider-forearm" type="range" min="70" max="120" step="5" value="95" />
               </div>
 
               <div class="slider-row">
                 <div class="slider-header">
                   <div>
-                    <label for="slider-length" class="slider-label">Grip Sleeve Length</label>
-                    <div class="slider-sub">Total ergonomic barrel length</div>
+                    <label for="slider-wall" class="slider-label">TPU Wall Thickness</label>
+                    <div class="slider-sub">Flexible TPU 95A flat shell thickness</div>
                   </div>
-                  <span id="val-length" class="slider-value">88 mm</span>
+                  <span id="val-wall" class="slider-value">2.4 mm</span>
                 </div>
-                <input id="slider-length" type="range" min="65" max="110" step="1" value="88" />
+                <input id="slider-wall" type="range" min="1.6" max="3.2" step="0.2" value="2.4" />
               </div>
             </div>
           </div>
@@ -343,12 +341,12 @@
             <video id="webcam-video" playsinline muted></video>
             <canvas id="webcam-canvas"></canvas>
             <div id="webcam-placeholder" class="webcam-placeholder">
-              Runs locally via MediaPipe Hand Landmarker using the exact <code>angle_2d</code> math from <code>src/hand_tracker.py</code>. No video leaves your device.
+              Runs 100% locally via MediaPipe Hand Landmarker using <code>webapp/js/geometry.js</code> (shared with Python). No video leaves your device.
             </div>
           </div>
 
           <div id="webcam-status" class="webcam-status">
-            Ready — click "Start Hand Tracking" to measure live joint angles.
+            Ready — click "Start Hand Tracking" to measure live MCP &amp; PIP angles.
           </div>
 
           <div class="live-angles-grid">
@@ -367,7 +365,7 @@
           </div>
 
           <label class="toggle-row" for="chk-live-sync">
-            <span>Live-morph 3D grip from webcam</span>
+            <span>Live-morph Option A wrap from webcam</span>
             <input id="chk-live-sync" type="checkbox" checked />
           </label>
 
@@ -380,14 +378,14 @@
             </button>
           </div>
           <button id="btn-apply-snapshot" type="button" class="btn btn-secondary" style="width: 100%; margin-top: 8px;" disabled>
-            Lock Snapshot to 3D Grip
+            Lock Snapshot to 3D Wrap
           </button>
         </div>
 
         <!-- Export Actions -->
         <div class="export-stack">
           <button id="btn-export-stl" type="button" class="btn btn-primary">
-            Download 3D-Printable .STL
+            Download Option A .STL
           </button>
           <div class="export-row">
             <button id="btn-export-fusion" type="button" class="btn btn-secondary btn-sm">
@@ -404,36 +402,36 @@
     <!-- How It Works / Technical Pipeline -->
     <section id="pipeline" class="section-block">
       <div class="section-header">
-        <h2>How the Grip Sense Pipeline Works</h2>
-        <p>From a 5-second webcam scan to a custom-fitted, low-cost 3D-printable arthritis aid.</p>
+        <h2>How the Grip Sense Option A Pipeline Works</h2>
+        <p>From a 5-second local webcam scan to a flat-printed, fingerless TPU wrap + optional PLA dorsal stay.</p>
       </div>
 
       <div class="pipeline-grid">
         <article class="card pipeline-card">
           <span class="step-num">01 / VISION</span>
-          <h3>Computer Vision Landmarking</h3>
+          <h3>Local 21-Point Landmarking</h3>
           <p>
-            Captures live 21-point hand skeleton coordinates (MCP, PIP, DIP) via standard webcam using OpenCV &amp; MediaPipe—locally with zero specialized hardware.
+            Tracks all four fingers (MCP, PIP, DIP) and thumb (CMC, MCP, IP) separately in Python or locally in your browser—no video ever uploaded.
           </p>
-          <div class="code-chip">landmarks: [WRIST(0), MCP(5), PIP(6), DIP(7)]</div>
+          <div class="code-chip">geometry.js ↔ src/geometry.py (shared tests)</div>
         </article>
 
         <article class="card pipeline-card">
-          <span class="step-num">02 / GEOMETRY</span>
-          <h3>2D Vector Joint Flexion Math</h3>
+          <span class="step-num">02 / MCP + PIP MATH</span>
+          <h3>Aspect-Ratio-Safe Joint Angles</h3>
           <p>
-            Computes flexion angles from dot product and vector magnitude with floating-point clamping—matching <code>src/hand_tracker.py</code>.
+            Computes pixel-scaled 2D interior angles with zero-length vector guards, focusing on MCP and PIP mobility while keeping fingertips completely open.
           </p>
-          <div class="code-chip">cos_ang = clamp((ba · bc) / (|ba| * |bc|), -1, 1)</div>
+          <div class="code-chip">angle_from_normalized(a, b, c, w, h)</div>
         </article>
 
         <article class="card pipeline-card">
-          <span class="step-num">03 / CAD EXPORT</span>
-          <h3>Parametric Fusion 360 &amp; STL</h3>
+          <span class="step-num">03 / FLAT TPU CAD</span>
+          <h3>Zero-Support TPU + PLA Stay</h3>
           <p>
-            Maps limited flexion ranges into wider diameters, gentler PIP grooves, and dorsal MCP saddles—exporting ready-to-slice STL or Fusion 360 parameter JSON.
+            Exports versioned Fusion 360 JSON (separating measured angles from tape-measure dimensions) to drive a flat-printed TPU 95A wrap and optional PLA dorsal stay.
           </p>
-          <div class="code-chip">export: Grip_Outer_Diameter, PIP_Groove_Depth → .STL</div>
+          <div class="code-chip">schema_version: "1.0.0" · grip_dimensions: {}</div>
         </article>
       </div>
     </section>
@@ -447,8 +445,8 @@
           </svg>
         </div>
         <div>
-          <h3>Testing Grip Sense? Share Quick Feedback</h3>
-          <p>Rate ergonomics &amp; clarity in 15 seconds — optionally attach your tested grip dimensions.</p>
+          <h3>Testing the Option A Wrap? Share Quick Feedback</h3>
+          <p>Rate comfort &amp; clarity in 15 seconds — optionally attach your tested wrap parameters.</p>
         </div>
       </div>
       <div class="feedback-strip-actions">
@@ -463,7 +461,7 @@
   </main>
 
   <footer class="site-footer">
-    <strong>Grip Sense</strong> — Open-source MediaPipe + Fusion 360 Arthritis Aid Pipeline · MIT License
+    <strong>Grip Sense</strong> — Open-source MediaPipe + Fusion 360 Fingerless TPU Wrap Pipeline · MIT License
   </footer>
 
   <!-- Ergonomic Slide-Over Feedback Drawer -->
@@ -556,12 +554,12 @@
             <textarea
               id="fb-comments"
               name="comments"
-              placeholder="Groove depth, palm support, or other aids you'd like next..."
+              placeholder="PIP cuff length, thumb cutout comfort, PLA stay stiffness, or strap placement..."
             ></textarea>
           </div>
 
           <label class="toggle-row" for="fb-attach-params" style="margin-top: 0;">
-            <span>Attach current tested grip dimensions</span>
+            <span>Attach current tested wrap parameters</span>
             <input id="fb-attach-params" type="checkbox" checked />
           </label>
 

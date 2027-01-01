@@ -3,13 +3,13 @@ import { GripStudioViewer } from './viewer.js';
 import { LiveHandTracker } from './handTracker.js';
 import { initFeedbackSystem } from './feedback.js';
 
-// Core reactive state (starts on Moderate Arthritis so the ergonomic contours shine immediately)
+// Core reactive state for Option A (Flat-Printed Fingerless Forearm-to-PIP TPU Wrap)
 const state = {
   mcp: MOBILITY_PRESETS.moderate.mcp,
   pip: MOBILITY_PRESETS.moderate.pip,
-  dip: MOBILITY_PRESETS.moderate.dip,
-  shaftDiameter: MOBILITY_PRESETS.moderate.shaftDiameter,
-  gripLength: MOBILITY_PRESETS.moderate.gripLength,
+  wristExt: MOBILITY_PRESETS.moderate.wristExt,
+  forearmLen: MOBILITY_PRESETS.moderate.forearmLen,
+  wallThickness: MOBILITY_PRESETS.moderate.wallThickness,
   activePreset: 'moderate',
   liveSync: true,
 };
@@ -52,48 +52,47 @@ hotspotClose.addEventListener('click', () => {
 const sliders = {
   mcp: document.getElementById('slider-mcp'),
   pip: document.getElementById('slider-pip'),
-  dip: document.getElementById('slider-dip'),
-  shaftDiameter: document.getElementById('slider-shaft'),
-  gripLength: document.getElementById('slider-length'),
+  wristExt: document.getElementById('slider-wrist'),
+  forearmLen: document.getElementById('slider-forearm'),
+  wallThickness: document.getElementById('slider-wall'),
 };
 
 const sliderValues = {
   mcp: document.getElementById('val-mcp'),
   pip: document.getElementById('val-pip'),
-  dip: document.getElementById('val-dip'),
-  shaftDiameter: document.getElementById('val-shaft'),
-  gripLength: document.getElementById('val-length'),
+  wristExt: document.getElementById('val-wrist'),
+  forearmLen: document.getElementById('val-forearm'),
+  wallThickness: document.getElementById('val-wall'),
 };
 
 function syncAllUI(rebuildMesh = true) {
   currentCad = computeCadParameters(state);
 
-  // Sync slider positions & numeric JetBrains Mono readouts
+  // Sync slider positions & JetBrains Mono readouts
   sliders.mcp.value = state.mcp;
   sliders.pip.value = state.pip;
-  sliders.dip.value = state.dip;
-  sliders.shaftDiameter.value = state.shaftDiameter;
-  sliders.gripLength.value = state.gripLength;
+  sliders.wristExt.value = state.wristExt;
+  sliders.forearmLen.value = state.forearmLen;
+  sliders.wallThickness.value = state.wallThickness;
 
   sliderValues.mcp.textContent = `${state.mcp}°`;
   sliderValues.pip.textContent = `${state.pip}°`;
-  sliderValues.dip.textContent = `${state.dip}°`;
-  sliderValues.shaftDiameter.textContent = `${state.shaftDiameter.toFixed(1)} mm`;
-  sliderValues.gripLength.textContent = `${state.gripLength} mm`;
+  sliderValues.wristExt.textContent = `${state.wristExt}°`;
+  sliderValues.forearmLen.textContent = `${state.forearmLen} mm`;
+  sliderValues.wallThickness.textContent = `${state.wallThickness.toFixed(1)} mm`;
 
-  // Update Hero KPIs & Viewport HUD
+  // Update Hero KPIs & Viewport Telemetry Strip
   document.getElementById('kpi-strain').textContent = `-${currentCad.strainReductionPct}%`;
-  document.getElementById('kpi-diameter').textContent = `${currentCad.outerDiameter} mm`;
+  document.getElementById('kpi-length').textContent = `${currentCad.totalLength} mm`;
   document.getElementById('kpi-print').textContent = `~${currentCad.printTimeMin} min`;
 
-  document.getElementById('hud-outer-dia').textContent = `${currentCad.outerDiameter} mm`;
-  document.getElementById('hud-groove').textContent = `${currentCad.grooveDepth} mm`;
-  document.getElementById('hud-flare').textContent = `${currentCad.flareAngle}°`;
+  document.getElementById('hud-length').textContent = `${currentCad.totalLength} mm`;
+  document.getElementById('hud-pip-trim').textContent = `${currentCad.pipTrimOffset} mm`;
+  document.getElementById('hud-wrist').textContent = `${currentCad.wristExt}°`;
+  document.getElementById('hud-wall').textContent = `${currentCad.wallThickness} mm`;
   document.getElementById('hud-weight').textContent = `${currentCad.filamentGrams} g`;
   document.getElementById('hud-strain').textContent = `-${currentCad.strainReductionPct}%`;
-  document.getElementById('hud-bore').textContent = `${currentCad.shaftDiameter} mm`;
 
-  // Update preset button active styling
   document.querySelectorAll('.preset-btn').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.preset === state.activePreset);
   });
@@ -120,9 +119,9 @@ document.querySelectorAll('.preset-btn').forEach((btn) => {
     if (!p) return;
     state.mcp = p.mcp;
     state.pip = p.pip;
-    state.dip = p.dip;
-    state.shaftDiameter = p.shaftDiameter;
-    state.gripLength = p.gripLength;
+    state.wristExt = p.wristExt;
+    state.forearmLen = p.forearmLen;
+    state.wallThickness = p.wallThickness;
     state.activePreset = key;
     hotspotPopover.classList.add('hidden');
     syncAllUI(true);
@@ -156,13 +155,39 @@ hotspotsBtn.addEventListener('click', () => {
   if (!hotspotsOn) hotspotPopover.classList.add('hidden');
 });
 
-// Pen Reference Shaft Toggle
-const penRefBtn = document.getElementById('btn-pen-ref');
-let penRefOn = true;
-penRefBtn.addEventListener('click', () => {
-  penRefOn = !penRefOn;
-  viewer.setShowPenReference(penRefOn);
-  penRefBtn.classList.toggle('active', penRefOn);
+// Optional Slide-In PLA Dorsal Stay Toggle
+const plaStayBtn = document.getElementById('btn-pla-stay');
+let plaStayOn = true;
+plaStayBtn.addEventListener('click', () => {
+  plaStayOn = !plaStayOn;
+  viewer.setShowPlaStay(plaStayOn);
+  plaStayBtn.classList.toggle('active', plaStayOn);
+  showToast(plaStayOn ? 'Showing optional slide-in PLA dorsal stay.' : 'Hidden PLA dorsal stay (TPU wrap only).');
+});
+
+// Anatomical Model Hand Toggle (visible inside wrap in worn pose; excluded from STL export)
+const modelHandBtn = document.getElementById('btn-model-hand');
+let modelHandOn = true;
+modelHandBtn.addEventListener('click', () => {
+  modelHandOn = !modelHandOn;
+  viewer.setShowModelHand(modelHandOn);
+  modelHandBtn.classList.toggle('active', modelHandOn);
+  showToast(modelHandOn ? 'Showing anatomical model hand inside wrap.' : 'Hidden model hand (sleeve only).');
+});
+
+// Flat Print Preview Toggle (Unfolds TPU Wrap 100% flat on build plate!)
+const flatPrintBtn = document.getElementById('btn-flat-print');
+let flatPrintOn = false;
+flatPrintBtn.addEventListener('click', () => {
+  flatPrintOn = !flatPrintOn;
+  viewer.setFlatPrintMode(flatPrintOn);
+  flatPrintBtn.classList.toggle('active', flatPrintOn);
+  hotspotPopover.classList.add('hidden');
+  showToast(
+    flatPrintOn
+      ? 'Flat Print Preview — unfolded 100% flat for zero-support TPU 95A printing.'
+      : 'Worn 3D Wrap Pose — forearm to mid-finger PIP cuffs.'
+  );
 });
 
 // View Mode Buttons (Solid / X-Ray / Heatmap)
@@ -187,13 +212,12 @@ clipSlider.addEventListener('input', () => {
   viewer.setClipOffset(val);
 });
 
-// Material Buttons (PLA / TPU / Silicone / Wireframe)
+// Material Buttons (TPU / PLA / Silicone / Wireframe)
 document.querySelectorAll('[data-mat]').forEach((btn) => {
   btn.addEventListener('click', () => {
     const mat = btn.dataset.mat;
     viewer.setMaterial(mat);
     document.querySelectorAll('[data-mat]').forEach((b) => b.classList.toggle('active', b === btn));
-    // If heatmap was active, switch view indicator back to solid
     if (!heatmapLegend.classList.contains('hidden')) {
       heatmapLegend.classList.add('hidden');
       document.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === 'solid'));
@@ -216,7 +240,7 @@ async function handleModelFile(file) {
     customFileName.textContent = file.name;
     customBanner.classList.remove('hidden');
     hotspotPopover.classList.add('hidden');
-    showToast(`Loaded custom 3D model: ${file.name}`);
+    showToast(`Loaded custom Fusion 360 model: ${file.name}`);
   } catch (err) {
     showToast(err.message || 'Could not load 3D model file.');
   }
@@ -231,7 +255,7 @@ fileInput.addEventListener('change', (e) => {
 returnParametricBtn.addEventListener('click', () => {
   viewer.returnToParametric();
   customBanner.classList.add('hidden');
-  showToast('Returned to live parametric Grip Sense model.');
+  showToast('Returned to Option A parametric wrap preview.');
 });
 
 viewportStage.addEventListener('dragover', (e) => {
@@ -254,17 +278,18 @@ viewportStage.addEventListener('drop', (e) => {
 function downloadSTL() {
   const blob = viewer.exportSTLBlob();
   if (!blob) return;
-  const filename = `grip-sense-D${currentCad.outerDiameter}mm-MCP${currentCad.mcp}-PIP${currentCad.pip}.stl`;
+  const poseTag = flatPrintOn ? 'flat-tpu' : 'worn-wrap';
+  const filename = `grip-sense-optionA-${poseTag}-MCP${currentCad.mcp}-PIP${currentCad.pip}.stl`;
   triggerDownload(blob, filename);
-  showToast(`Downloaded 3D-printable STL (${filename})`);
+  showToast(`Downloaded Option A STL (${filename})`);
 }
 
 function downloadFusionJSON() {
   const payload = buildFusion360Payload(currentCad);
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-  const filename = `grip-sense-fusion360-params.json`;
+  const filename = `grip-sense-optionA-fusion360-params.json`;
   triggerDownload(blob, filename);
-  showToast('Downloaded Fusion 360 User Parameters JSON.');
+  showToast('Downloaded versioned Fusion 360 parameters JSON.');
 }
 
 document.getElementById('btn-export-stl').addEventListener('click', downloadSTL);
@@ -285,7 +310,7 @@ tabBtns.forEach((btn) => {
   });
 });
 
-// Live MediaPipe Hand Tracking
+// Live MediaPipe Hand Tracking (100% local in-browser via geometry.js)
 const webcamVideo = document.getElementById('webcam-video');
 const webcamCanvas = document.getElementById('webcam-canvas');
 const webcamPlaceholder = document.getElementById('webcam-placeholder');
@@ -298,7 +323,7 @@ const btnStartCam = document.getElementById('btn-start-cam');
 const btnStopCam = document.getElementById('btn-stop-cam');
 const btnApplySnapshot = document.getElementById('btn-apply-snapshot');
 
-let latestLiveAngles = { mcp: state.mcp, pip: state.pip, dip: state.dip };
+let latestLiveAngles = { mcp: state.mcp, pip: state.pip, dip: 36 };
 let lastMeshSyncMs = 0;
 
 const tracker = new LiveHandTracker({
@@ -313,13 +338,11 @@ const tracker = new LiveHandTracker({
     livePipEl.textContent = `${angles.pip}°`;
     liveDipEl.textContent = `${angles.dip}°`;
 
-    // Throttle live 3D mesh rebuilds to ~6 Hz for butter-smooth performance
     const now = performance.now();
-    if (liveSyncCheckbox.checked && now - lastMeshSyncMs > 160) {
+    if (liveSyncCheckbox.checked && now - lastMeshSyncMs > 180) {
       lastMeshSyncMs = now;
       state.mcp = angles.mcp;
       state.pip = angles.pip;
-      state.dip = angles.dip;
       state.activePreset = null;
       syncAllUI(true);
     }
@@ -351,10 +374,9 @@ btnStopCam.addEventListener('click', () => {
 btnApplySnapshot.addEventListener('click', () => {
   state.mcp = latestLiveAngles.mcp;
   state.pip = latestLiveAngles.pip;
-  state.dip = latestLiveAngles.dip;
   state.activePreset = null;
   syncAllUI(true);
-  showToast(`Applied measured hand mobility (MCP ${state.mcp}°, PIP ${state.pip}°, DIP ${state.dip}°).`);
+  showToast(`Applied measured MCP ${state.mcp}° & PIP ${state.pip}° to Option A wrap.`);
 });
 
 // Initialize Feedback System

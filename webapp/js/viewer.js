@@ -4,24 +4,24 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { STLExporter } from 'three/addons/exporters/STLExporter.js';
-import { buildErgonomicGripGeometry } from './gripGeometry.js';
+import { buildOptionASleeve, buildAnatomicalHandGroup } from './gripGeometry.js';
 
 const MATERIAL_PRESETS = {
+  tpu: {
+    color: 0x1e2c36,
+    roughness: 0.62,
+    metalness: 0.04,
+    clearcoat: 0.18,
+  },
   pla: {
     color: 0x2a3748,
     roughness: 0.42,
     metalness: 0.08,
     clearcoat: 0.1,
   },
-  tpu: {
-    color: 0x1e2c36,
-    roughness: 0.68,
-    metalness: 0.02,
-    clearcoat: 0.22,
-  },
   silicone: {
     color: 0x163832,
-    roughness: 0.55,
+    roughness: 0.54,
     metalness: 0.0,
     clearcoat: 0.35,
   },
@@ -39,17 +39,20 @@ export class GripStudioViewer {
     this.hotspotsLayer = hotspotsLayer;
     this.onHotspotSelect = onHotspotSelect;
 
-    this.viewMode = 'solid'; // 'solid' | 'xray' | 'heatmap'
-    this.materialKey = 'pla'; // 'pla' | 'tpu' | 'silicone' | 'wireframe'
+    this.viewMode = 'solid';     // 'solid' | 'xray' | 'heatmap'
+    this.materialKey = 'tpu';    // Option A is TPU-first!
     this.showHotspots = true;
-    this.showPenReference = true;
+    this.showPlaStay = true;
+    this.showModelHand = true;
+    this.flatPrintMode = false;
     this.isCustomModel = false;
     this.selectedHotspotId = null;
 
     this.hotspotsData = [];
     this.hotspotElements = new Map();
-
-    // Camera transition state
+    this.tpuMeshes = [];
+    this.plaStayMesh = null;
+    this.modelHandGroup = null;
     this.camAnim = null;
 
     this._initScene();
@@ -79,29 +82,26 @@ export class GripStudioViewer {
 
     const width = this.canvas.clientWidth || 800;
     const height = this.canvas.clientHeight || 560;
-    this.camera = new THREE.PerspectiveCamera(38, width / height, 0.5, 1200);
-    this.camera.position.set(105, 58, 125);
+    this.camera = new THREE.PerspectiveCamera(38, width / height, 1, 1800);
+    this.camera.position.set(175, 105, 315);
 
     this.controls = new OrbitControls(this.camera, this.canvas);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.06;
-    this.controls.minDistance = 42;
-    this.controls.maxDistance = 320;
+    this.controls.minDistance = 95;
+    this.controls.maxDistance = 640;
     this.controls.autoRotate = false;
-    this.controls.autoRotateSpeed = 1.4;
-    this.controls.target.set(0, 0, 0);
+    this.controls.autoRotateSpeed = 1.25;
+    this.controls.target.set(0, 34, 0);
 
-    // Cancel camera tween if user grabs viewport
     this.controls.addEventListener('start', () => {
       this.camAnim = null;
     });
 
-    // Clipping plane for cross-section / X-ray inspection (slices along X axis)
-    this.clipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 30);
+    // Cross-section clipping plane along X axis
+    this.clipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 60);
 
-    // Model root group (tilted slightly like an ergonomic pen at rest)
     this.modelRoot = new THREE.Group();
-    this.modelRoot.rotation.z = -0.32;
     this.scene.add(this.modelRoot);
 
     this.parametricGroup = new THREE.Group();
@@ -114,38 +114,36 @@ export class GripStudioViewer {
 
   _initLighting() {
     const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
-    keyLight.position.set(90, 140, 100);
+    keyLight.position.set(140, 220, 160);
     this.scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0x8bb8e8, 0.55);
-    fillLight.position.set(-100, 40, -60);
+    const fillLight = new THREE.DirectionalLight(0x8bb8e8, 0.58);
+    fillLight.position.set(-160, 70, -100);
     this.scene.add(fillLight);
 
     const rimLight = new THREE.DirectionalLight(0x00e5a3, 0.65);
-    rimLight.position.set(-40, -60, -110);
+    rimLight.position.set(-70, -80, -180);
     this.scene.add(rimLight);
   }
 
   _initStage() {
-    // Subtle CAD floor grid
-    const grid = new THREE.GridHelper(220, 22, 0x26303d, 0x161d26);
-    grid.position.y = -58;
-    grid.material.opacity = 0.65;
-    grid.material.transparent = true;
-    this.scene.add(grid);
+    this.grid = new THREE.GridHelper(340, 24, 0x26303d, 0x161d26);
+    this.grid.position.y = -108;
+    this.grid.material.opacity = 0.65;
+    this.grid.material.transparent = true;
+    this.scene.add(this.grid);
 
-    // Subtle circular studio pedestal ring
-    const ringGeo = new THREE.RingGeometry(46, 47.2, 72);
+    const ringGeo = new THREE.RingGeometry(82, 84, 72);
     const ringMat = new THREE.MeshBasicMaterial({
       color: 0x00e5a3,
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.2,
     });
-    const ring = new THREE.Mesh(ringGeo, ringMat);
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.y = -57.8;
-    this.scene.add(ring);
+    this.pedestalRing = new THREE.Mesh(ringGeo, ringMat);
+    this.pedestalRing.rotation.x = -Math.PI / 2;
+    this.pedestalRing.position.y = -107.6;
+    this.scene.add(this.pedestalRing);
   }
 
   _initResize() {
@@ -164,76 +162,97 @@ export class GripStudioViewer {
     onResize();
   }
 
-  /**
-   * Rebuilds the parametric 3D grip mesh & reference utensil shaft from CAD params.
-   */
   updateParametricGrip(cad) {
     this.currentCad = cad;
 
-    // Clear previous meshes cleanly
+    // Dispose previous meshes
     while (this.parametricGroup.children.length > 0) {
       const child = this.parametricGroup.children.pop();
-      if (child.geometry) child.geometry.dispose();
-      if (child.material) {
-        if (Array.isArray(child.material)) child.material.forEach((m) => m.dispose());
-        else child.material.dispose();
-      }
+      child.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
+          else obj.material.dispose();
+        }
+      });
     }
+    this.tpuMeshes = [];
+    this.plaStayMesh = null;
+    this.modelHandGroup = null;
 
-    const { geometry, hotspots } = buildErgonomicGripGeometry(cad);
+    const { wrapGeometry, cuffGeometries, stayGeometry, strapGeometries, hotspots } =
+      buildOptionASleeve(cad, { flatMode: this.flatPrintMode });
     this.hotspotsData = hotspots;
 
-    const material = this._createGripMaterial();
-    this.gripMesh = new THREE.Mesh(geometry, material);
-    this.gripMesh.name = 'GripSense_Ergonomic_Aid';
-    this.parametricGroup.add(this.gripMesh);
+    // Position stage grid directly beneath the model (build plate in flat mode!)
+    const floorY = this.flatPrintMode ? -1 : -(cad.forearmLen + 8);
+    this.grid.position.y = floorY;
+    this.pedestalRing.position.y = floorY + 0.4;
 
-    // Reference pen / utensil shaft passing through the inner bore
-    this._buildPenReference(cad);
+    // 1. Main TPU wrap + 4 open-tip PIP finger cuffs
+    const tpuGroup = new THREE.Group();
+    tpuGroup.name = 'GripSense_OptionA_TPU_Wrap';
+
+    const wrapMesh = new THREE.Mesh(wrapGeometry, this._createTpuMaterial());
+    tpuGroup.add(wrapMesh);
+    this.tpuMeshes.push(wrapMesh);
+
+    for (const cuffGeo of cuffGeometries) {
+      const cuffMesh = new THREE.Mesh(cuffGeo, this._createTpuMaterial());
+      tpuGroup.add(cuffMesh);
+      this.tpuMeshes.push(cuffMesh);
+    }
+    this.tpuExportGroup = tpuGroup;
+    this.parametricGroup.add(tpuGroup);
+
+    // 2. Optional Slide-In Rigid PLA Dorsal Stay (distinct crisp slate-mint finish)
+    const stayMat = new THREE.MeshPhysicalMaterial({
+      color: 0x00e5a3,
+      roughness: 0.32,
+      metalness: 0.12,
+      clearcoat: 0.25,
+      transparent: this.viewMode === 'xray',
+      opacity: this.viewMode === 'xray' ? 0.55 : 0.92,
+      side: THREE.DoubleSide,
+      clippingPlanes: this.viewMode === 'xray' ? [this.clipPlane] : [],
+    });
+    this.plaStayMesh = new THREE.Mesh(stayGeometry, stayMat);
+    this.plaStayMesh.name = 'GripSense_OptionA_PLA_Dorsal_Stay';
+    this.plaStayMesh.visible = this.showPlaStay;
+    this.parametricGroup.add(this.plaStayMesh);
+
+    // 3. Soft Velcro Closure Straps (Worn Mode only)
+    const strapMat = new THREE.MeshStandardMaterial({
+      color: 0x0f161f,
+      roughness: 0.88,
+      metalness: 0.0,
+      side: THREE.DoubleSide,
+    });
+    for (const sGeo of strapGeometries) {
+      const strapMesh = new THREE.Mesh(sGeo, strapMat);
+      this.parametricGroup.add(strapMesh);
+    }
+
+    // 4. Anatomical Model Hand inside the wrap (Worn Mode only; excluded from STL export)
+    if (!this.flatPrintMode) {
+      this.modelHandGroup = buildAnatomicalHandGroup(cad);
+      this.modelHandGroup.visible = this.showModelHand;
+      this.parametricGroup.add(this.modelHandGroup);
+    }
+
     this._rebuildHotspotDOM();
   }
 
-  _buildPenReference(cad) {
-    const shaftGroup = new THREE.Group();
-    const r = cad.shaftDiameter / 2;
-    const totalLen = cad.gripLength + 54;
-
-    const bodyMat = new THREE.MeshStandardMaterial({
-      color: 0x94a3b8,
-      metalness: 0.65,
-      roughness: 0.3,
-      transparent: true,
-      opacity: 0.38,
-      depthWrite: false,
-    });
-
-    const shaftGeo = new THREE.CylinderGeometry(r, r, totalLen, 32);
-    const shaftMesh = new THREE.Mesh(shaftGeo, bodyMat);
-    shaftMesh.position.y = 8;
-    shaftGroup.add(shaftMesh);
-
-    // Tapered pen nib at bottom
-    const tipGeo = new THREE.ConeGeometry(r, 18, 32);
-    const tipMesh = new THREE.Mesh(tipGeo, bodyMat);
-    tipMesh.rotation.x = Math.PI;
-    tipMesh.position.y = -totalLen / 2 - 1;
-    shaftGroup.add(tipMesh);
-
-    shaftGroup.visible = this.showPenReference;
-    this.penReference = shaftGroup;
-    this.parametricGroup.add(shaftGroup);
-  }
-
-  _createGripMaterial() {
+  _createTpuMaterial() {
     const isHeatmap = this.viewMode === 'heatmap';
     const isXray = this.viewMode === 'xray';
-    const preset = MATERIAL_PRESETS[this.materialKey] || MATERIAL_PRESETS.pla;
+    const preset = MATERIAL_PRESETS[this.materialKey] || MATERIAL_PRESETS.tpu;
 
     if (isHeatmap) {
       return new THREE.MeshStandardMaterial({
         vertexColors: true,
-        roughness: 0.42,
-        metalness: 0.05,
+        roughness: 0.45,
+        metalness: 0.04,
         side: THREE.DoubleSide,
         clippingPlanes: [],
       });
@@ -288,23 +307,40 @@ export class GripStudioViewer {
     this.hotspotsLayer.style.display = enabled && !this.isCustomModel ? 'block' : 'none';
   }
 
-  setShowPenReference(enabled) {
-    this.showPenReference = enabled;
-    if (this.penReference) this.penReference.visible = enabled;
+  setShowPlaStay(enabled) {
+    this.showPlaStay = enabled;
+    if (this.plaStayMesh) this.plaStayMesh.visible = enabled;
+  }
+
+  setShowModelHand(enabled) {
+    this.showModelHand = enabled;
+    if (this.modelHandGroup) this.modelHandGroup.visible = enabled && !this.flatPrintMode;
+  }
+
+  setFlatPrintMode(enabled) {
+    this.flatPrintMode = enabled;
+    if (this.currentCad) {
+      this.updateParametricGrip(this.currentCad);
+    }
+    this.setCameraPreset(enabled ? 'top' : 'iso');
   }
 
   _refreshMaterials() {
-    if (this.gripMesh) {
-      this.gripMesh.material.dispose();
-      this.gripMesh.material = this._createGripMaterial();
+    for (const m of this.tpuMeshes) {
+      m.material.dispose();
+      m.material = this._createTpuMaterial();
     }
-    // Also apply view/material updates to custom uploaded meshes
+    if (this.plaStayMesh) {
+      this.plaStayMesh.material.transparent = this.viewMode === 'xray';
+      this.plaStayMesh.material.opacity = this.viewMode === 'xray' ? 0.55 : 0.92;
+      this.plaStayMesh.material.clippingPlanes = this.viewMode === 'xray' ? [this.clipPlane] : [];
+      this.plaStayMesh.material.needsUpdate = true;
+    }
     if (this.isCustomModel) {
       this.customGroup.traverse((obj) => {
         if (obj.isMesh && obj.userData.isCustomUpload) {
-          const mat = this._createGripMaterial();
+          const mat = this._createTpuMaterial();
           if (this.viewMode === 'heatmap') {
-            // Custom uploads may not have vertex colors; fall back gracefully
             mat.vertexColors = Boolean(obj.geometry.attributes.color);
             if (!mat.vertexColors) mat.color.setHex(0x00e5a3);
           }
@@ -316,13 +352,20 @@ export class GripStudioViewer {
   }
 
   setCameraPreset(preset) {
-    const presets = {
-      iso: { pos: new THREE.Vector3(105, 58, 125), target: new THREE.Vector3(0, 0, 0) },
-      side: { pos: new THREE.Vector3(155, 8, 0), target: new THREE.Vector3(0, 0, 0) },
-      top: { pos: new THREE.Vector3(0, 165, 18), target: new THREE.Vector3(0, 0, 0) },
-      bore: { pos: new THREE.Vector3(-42, 118, 65), target: new THREE.Vector3(0, 10, 0) },
+    const wornPresets = {
+      iso:    { pos: new THREE.Vector3(175, 105, 315), target: new THREE.Vector3(0, 34, 0) },
+      side:   { pos: new THREE.Vector3(345, 42, 18),   target: new THREE.Vector3(0, 34, 0) },
+      dorsal: { pos: new THREE.Vector3(-40, 68, -320), target: new THREE.Vector3(0, 34, 0) },
+      top:    { pos: new THREE.Vector3(0, 340, 95),    target: new THREE.Vector3(0, 36, 0) },
     };
-    const p = presets[preset] || presets.iso;
+    const flatPresets = {
+      iso:    { pos: new THREE.Vector3(165, 195, 195), target: new THREE.Vector3(0, 0, -5) },
+      side:   { pos: new THREE.Vector3(260, 55, 0),    target: new THREE.Vector3(0, 0, -5) },
+      dorsal: { pos: new THREE.Vector3(-140, 160, -180), target: new THREE.Vector3(0, 0, -5) },
+      top:    { pos: new THREE.Vector3(0, 315, 20),    target: new THREE.Vector3(0, 0, -5) },
+    };
+    const table = this.flatPrintMode ? flatPresets : wornPresets;
+    const p = table[preset] || table.iso;
     this.camAnim = {
       startPos: this.camera.position.clone(),
       endPos: p.pos,
@@ -332,14 +375,10 @@ export class GripStudioViewer {
     };
   }
 
-  /**
-   * Loads a user's Fusion 360 exported .STL or .GLB/.GLTF file into the studio viewport.
-   */
   async loadCustomFile(file) {
     const ext = file.name.split('.').pop().toLowerCase();
     const arrayBuffer = await file.arrayBuffer();
 
-    // Clear previous custom model
     while (this.customGroup.children.length > 0) {
       const c = this.customGroup.children.pop();
       c.traverse((obj) => {
@@ -352,12 +391,11 @@ export class GripStudioViewer {
     }
 
     let loadedObject;
-
     if (ext === 'stl') {
       const loader = new STLLoader();
       const geometry = loader.parse(arrayBuffer);
       geometry.computeVertexNormals();
-      const mesh = new THREE.Mesh(geometry, this._createGripMaterial());
+      const mesh = new THREE.Mesh(geometry, this._createTpuMaterial());
       mesh.userData.isCustomUpload = true;
       loadedObject = mesh;
     } else if (ext === 'glb' || ext === 'gltf') {
@@ -370,7 +408,6 @@ export class GripStudioViewer {
       throw new Error('Unsupported file format. Please upload an .STL, .GLB, or .GLTF file.');
     }
 
-    // Center & fit custom model nicely onto the studio stage (~95mm bounding size)
     const box = new THREE.Box3().setFromObject(loadedObject);
     const size = new THREE.Vector3();
     const center = new THREE.Vector3();
@@ -378,7 +415,7 @@ export class GripStudioViewer {
     box.getCenter(center);
 
     const maxDim = Math.max(size.x, size.y, size.z, 1);
-    const scale = 95 / maxDim;
+    const scale = 170 / maxDim;
     loadedObject.position.sub(center);
 
     const wrapper = new THREE.Group();
@@ -398,18 +435,13 @@ export class GripStudioViewer {
     this.customGroup.visible = false;
     this.modelRoot.visible = true;
     this.hotspotsLayer.style.display = this.showHotspots ? 'block' : 'none';
-    this.setCameraPreset('iso');
+    this.setCameraPreset(this.flatPrintMode ? 'top' : 'iso');
   }
 
-  /**
-   * Exports the generated parametric grip mesh as a binary 3D-printable .STL Blob.
-   */
   exportSTLBlob() {
-    if (!this.gripMesh) return null;
+    if (!this.tpuExportGroup) return null;
     const exporter = new STLExporter();
-    // Export upright (un-tilted) for clean 3D printer build-plate orientation
-    const exportMesh = new THREE.Mesh(this.gripMesh.geometry);
-    const binarySTL = exporter.parse(exportMesh, { binary: true });
+    const binarySTL = exporter.parse(this.tpuExportGroup, { binary: true });
     return new Blob([binarySTL], { type: 'application/octet-stream' });
   }
 
@@ -462,7 +494,6 @@ export class GripStudioViewer {
       tempV.copy(h.position).applyMatrix4(this.modelRoot.matrixWorld);
       tempV.project(this.camera);
 
-      // Hide if behind camera
       if (tempV.z > 1) {
         el.style.display = 'none';
         continue;

@@ -112,7 +112,7 @@ export function initFeedbackSystem({ getCurrentCad, showToast }) {
           minute: '2-digit',
         });
         const cadSummary = item.cadSnapshot
-          ? ` | Ø${item.cadSnapshot.outerDiameter}mm · MCP ${item.cadSnapshot.mcp}° / PIP ${item.cadSnapshot.pip}°`
+          ? ` | ${item.cadSnapshot.totalLength ?? item.cadSnapshot.outerDiameter ?? '—'}mm · MCP ${item.cadSnapshot.mcp}° / PIP ${item.cadSnapshot.pip}°`
           : '';
         return `
           <article class="log-item">
